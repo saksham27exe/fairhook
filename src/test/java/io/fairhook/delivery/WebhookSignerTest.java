@@ -11,7 +11,7 @@ class WebhookSignerTest {
 
     @Test
     void signsAndVerifiesExactPayloadBytes() {
-        String secret = "whsec_0123456789abcdef0123456789abcdef";
+        String secret = "test-signing-secret-not-a-real-key";
         UUID webhookId = UUID.randomUUID();
         long timestamp = 1_796_025_600L;
         byte[] payload = "{ \"b\": 1, \"a\": \"hello\" }".getBytes(StandardCharsets.UTF_8);

@@ -161,7 +161,7 @@ class SsrfDefenseTest {
                 UUID.randomUUID(),
                 "tenant_ssrf",
                 url,
-                "whsec_0123456789abcdef0123456789abcdef",
+                "test-signing-secret-not-a-real-key",
                 5,
                 5,
                 "ssrf-key-" + UUID.randomUUID(),

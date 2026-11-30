@@ -96,7 +96,7 @@ public class EndpointService {
         if (provided == null || provided.isBlank()) {
             byte[] bytes = new byte[32];
             SECURE_RANDOM.nextBytes(bytes);
-            return "whsec_" + HEX.formatHex(bytes);
+            return "fhsec_" + HEX.formatHex(bytes);
         }
         String trimmed = provided.trim();
         if (trimmed.length() < 16) {
