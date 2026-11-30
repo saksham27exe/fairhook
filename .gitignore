@@ -1,0 +1,13 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+hs_err_pid*.log
+
+# Private planning notes (kept locally, not published)
+PLAN.md
+docs/brainstorm/

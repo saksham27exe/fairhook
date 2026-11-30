@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FairHook Explained</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  :root {
+    --ink: #1f2430; --muted: #5b6372; --line: #d9dee7; --bg-soft: #f5f7fb;
+    --blue: #2f6fde; --blue-soft: #e6efff; --green: #1f9d6a; --green-soft: #e3f6ee;
+    --red: #d64545; --red-soft: #fde8e8; --amber: #c98a12; --amber-soft: #fff4dc;
+    --purple: #7a4fd6; --purple-soft: #efe8ff;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); font-size: 11.2pt; line-height: 1.55; margin: 0; background: #fff; }
+  h1 { font-size: 30pt; margin: 0 0 6px; letter-spacing: -0.5px; }
+  h2 { font-size: 18pt; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 3px solid var(--blue); break-after: avoid; }
+  h3 { font-size: 13pt; margin: 18px 0 6px; color: var(--blue); break-after: avoid; }
+  p { margin: 6px 0 9px; }
+  ul, ol { margin: 6px 0 10px; padding-left: 22px; }
+  li { margin: 3px 0; }
+  code { font-family: Consolas, "Courier New", monospace; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; font-size: 9.8pt; }
+  pre { font-family: Consolas, monospace; font-size: 9.3pt; background: #1f2430; color: #e9edf5; padding: 10px 12px; border-radius: 8px; white-space: pre-wrap; break-inside: avoid; margin: 8px 0 12px; }
+  .chapter { break-before: page; }
+  .cover { height: 260mm; display: flex; flex-direction: column; justify-content: center; }
+  .cover .tag { color: var(--blue); font-weight: 700; letter-spacing: 2px; text-transform: uppercase; font-size: 10pt; }
+  .cover .sub { font-size: 14pt; color: var(--muted); max-width: 150mm; }
+  .cover .meta { margin-top: 26px; font-size: 10pt; color: var(--muted); }
+  .box { border-radius: 10px; padding: 10px 14px; margin: 10px 0 12px; break-inside: avoid; border: 1px solid var(--line); }
+  .box b.t { display: block; margin-bottom: 3px; }
+  .idea { background: var(--blue-soft); border-color: #c4d7fb; }
+  .analogy { background: var(--amber-soft); border-color: #f1dca7; }
+  .warn { background: var(--red-soft); border-color: #f3c4c4; }
+  .good { background: var(--green-soft); border-color: #b8e6d2; }
+  .code-note { background: var(--purple-soft); border-color: #d8c9fb; }
+  figure { margin: 10px 0 14px; break-inside: avoid; text-align: center; }
+  figure svg { max-width: 100%; height: auto; }
+  figcaption { font-size: 9.5pt; color: var(--muted); margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 10pt; break-inside: avoid; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--bg-soft); }
+  .toc li { margin: 4px 0; }
+  .num { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: var(--blue); color: #fff; text-align: center; font-weight: 700; font-size: 10pt; line-height: 22px; margin-right: 6px; }
+  .steps { list-style: none; padding-left: 0; }
+  .steps li { margin: 7px 0; }
+  .small { font-size: 9.5pt; color: var(--muted); }
+  .two { display: flex; gap: 12px; }
+  .two > div { flex: 1; }
+  .qa { break-inside: avoid; margin: 10px 0; }
+  .qa .q { font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- ======================= COVER ======================= -->
+<section class="cover">
+  <div class="tag">Beginner's guide · no background needed</div>
+  <h1>FairHook, explained from zero</h1>
+  <p class="sub">What the project is, why it exists, how every part works, with pictures, simple analogies and the real code names, so you can explain it confidently in an interview.</p>
+  <figure style="margin-top:28px">
+    <svg width="640" height="230" viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="13">
+      <rect x="10" y="70" width="150" height="90" rx="12" fill="#e6efff" stroke="#2f6fde" stroke-width="2"/>
+      <text x="85" y="105" text-anchor="middle" font-weight="700">Your company</text>
+      <text x="85" y="125" text-anchor="middle" fill="#5b6372">"Order #123 paid!"</text>
+      <rect x="245" y="55" width="150" height="120" rx="14" fill="#2f6fde"/>
+      <text x="320" y="105" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">FairHook</text>
+      <text x="320" y="128" text-anchor="middle" fill="#dbe7ff">smart post office</text>
+      <line x1="160" y1="115" x2="243" y2="115" stroke="#2f6fde" stroke-width="3" marker-end="url(#a)"/>
+      <rect x="480" y="10" width="150" height="50" rx="10" fill="#e3f6ee" stroke="#1f9d6a" stroke-width="2"/>
+      <text x="555" y="40" text-anchor="middle">Shop A ✓ fast</text>
+      <rect x="480" y="90" width="150" height="50" rx="10" fill="#e3f6ee" stroke="#1f9d6a" stroke-width="2"/>
+      <text x="555" y="120" text-anchor="middle">Shop B ✓ fast</text>
+      <rect x="480" y="170" width="150" height="50" rx="10" fill="#fde8e8" stroke="#d64545" stroke-width="2"/>
+      <text x="555" y="200" text-anchor="middle">Shop C ✗ broken</text>
+      <line x1="395" y1="95" x2="478" y2="38" stroke="#1f9d6a" stroke-width="3" marker-end="url(#g)"/>
+      <line x1="395" y1="115" x2="478" y2="115" stroke="#1f9d6a" stroke-width="3" marker-end="url(#g)"/>
+      <line x1="395" y1="135" x2="478" y2="192" stroke="#d64545" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#r)"/>
+      <defs>
+        <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fde"/></marker>
+        <marker id="g" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f9d6a"/></marker>
+        <marker id="r" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d64545"/></marker>
+      </defs>
+    </svg>
+    <figcaption>One broken shop (C) must never slow down the healthy shops (A, B). That is the whole project.</figcaption>
+  </figure>
+  <div class="meta">Project folder: <code>Desktop\fairhook</code> · Java 21 · Spring Boot · PostgreSQL</div>
+</section>
+
+<!-- ======================= TOC ======================= -->
+<section class="chapter">
+  <h2>What's inside</h2>
+  <ol class="toc">
+    <li>The basics: words you need first</li>
+    <li>What is a webhook?</li>
+    <li>The problem FairHook solves</li>
+    <li>FairHook in one picture</li>
+    <li>The journey of one message, step by step</li>
+    <li>Part 1: Receiving messages (and ignoring duplicates)</li>
+    <li>Part 2: The database as a waiting line (SKIP LOCKED)</li>
+    <li>Part 3: Fair turns for every customer</li>
+    <li>Part 4: Leases and fencing tokens (surviving crashes)</li>
+    <li>Part 5: Virtual threads and semaphores (doing many things at once)</li>
+    <li>Part 6: Timeouts and size limits</li>
+    <li>Part 7: Retries, backoff and the dead-letter pile</li>
+    <li>Part 8: The circuit breaker</li>
+    <li>Part 9: Signatures (HMAC): proving the message is real</li>
+    <li>Part 10: SSRF protection: not being tricked into attacking yourself</li>
+    <li>The database tables</li>
+    <li>How the code folders map to the ideas</li>
+    <li>The benchmarks: what was measured</li>
+    <li>Known weak spots (be honest about these)</li>
+    <li>How to run it on your laptop</li>
+    <li>Interview questions and simple answers</li>
+    <li>Glossary</li>
+  </ol>
+  <div class="box idea"><b class="t">How to read this</b>
+    Every chapter has: a plain explanation → an everyday analogy (yellow box) → a picture → where it lives in the code (purple box). You do not need to read code to understand the ideas, but the code names help in interviews.
+  </div>
+</section>
+
+<!-- ======================= 1. BASICS ======================= -->
+<section class="chapter">
+  <h2>1. The basics: words you need first</h2>
+  <p>Before FairHook makes sense, here are seven ordinary building blocks. If you already know them, skip ahead.</p>
+
+  <h3>Server</h3>
+  <p>A computer program that is always running, waiting for other programs to ask it things. Your laptop running CareerPilot's API on port 8000 is a server.</p>
+
+  <h3>HTTP request</h3>
+  <p>The standard way one program talks to another over the internet. It's like sending a letter: it has an <b>address</b> (URL), a <b>type</b> (GET = "give me something", POST = "here is something for you"), and a <b>body</b> (the content). The receiver replies with a <b>status code</b>:</p>
+  <table>
+    <tr><th>Code</th><th>Meaning</th><th>Analogy</th></tr>
+    <tr><td><b>200–299</b></td><td>Success</td><td>"Got your letter, thanks."</td></tr>
+    <tr><td><b>400–499</b></td><td>You (the sender) did something wrong</td><td>"Wrong address / I refuse this letter."</td></tr>
+    <tr><td><b>429</b></td><td>Too many requests, slow down</td><td>"My mailbox is full, come back in 60 s."</td></tr>
+    <tr><td><b>500–599</b></td><td>The receiver is broken</td><td>"Sorry, our office is on fire."</td></tr>
+  </table>
+
+  <h3>Database (PostgreSQL)</h3>
+  <p>A program that stores information safely in tables (like Excel sheets) and lets many programs read and change it at the same time without corrupting it. FairHook uses <b>PostgreSQL</b> ("Postgres").</p>
+
+  <h3>Queue</h3>
+  <p>A waiting line of work. Things go in at one end and get processed in order.</p>
+
+  <h3>Thread</h3>
+  <p>One "worker" inside a program that can do one task at a time. A program with 10 threads can do 10 things at once. Normal threads are expensive (each costs ~1 MB of memory), so you can't have thousands.</p>
+
+  <h3>Worker (worker JVM)</h3>
+  <p>One running copy of the FairHook program. You can start 2 or 3 copies so that if one crashes, the others keep going. ("JVM" = the Java Virtual Machine, which is what runs a Java program.)</p>
+
+  <h3>Tenant / endpoint</h3>
+  <p>A <b>tenant</b> is a customer (e.g., one shop). An <b>endpoint</b> is the web address on the customer's server where they want to receive messages, e.g. <code>https://shop-a.com/webhooks</code>.</p>
+</section>
+
+<!-- ======================= 2. WEBHOOK ======================= -->
+<section class="chapter">
+  <h2>2. What is a webhook?</h2>
+  <p>A <b>webhook</b> is an automatic message one company's server sends to another company's server when something happens.</p>
+
+  <div class="box analogy"><b class="t">Analogy: the doorbell vs. checking the door</b>
+    Without webhooks, a shop would have to ask Razorpay every few seconds: "Did anyone pay yet? Did anyone pay yet?", like opening the front door every minute to check for visitors. A webhook is a <b>doorbell</b>: Razorpay rings the shop the moment a payment happens.
+  </div>
+
+  <figure>
+    <svg width="660" height="200" viewBox="0 0 660 200" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="13">
+      <defs><marker id="b2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fde"/></marker>
+      <marker id="g2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f9d6a"/></marker></defs>
+      <circle cx="60" cy="60" r="30" fill="#fff4dc" stroke="#c98a12" stroke-width="2"/><text x="60" y="65" text-anchor="middle" font-size="22">🧑</text>
+      <text x="60" y="110" text-anchor="middle">Customer pays</text><text x="60" y="126" text-anchor="middle">₹500</text>
+      <line x1="95" y1="60" x2="205" y2="60" stroke="#2f6fde" stroke-width="2.5" marker-end="url(#b2)"/>
+      <text x="150" y="50" text-anchor="middle" fill="#5b6372" font-size="11">① pays</text>
+      <rect x="210" y="25" width="170" height="70" rx="10" fill="#e6efff" stroke="#2f6fde" stroke-width="2"/>
+      <text x="295" y="55" text-anchor="middle" font-weight="700">Payment company</text><text x="295" y="75" text-anchor="middle" fill="#5b6372">(e.g. Razorpay)</text>
+      <line x1="380" y1="60" x2="480" y2="60" stroke="#1f9d6a" stroke-width="2.5" marker-end="url(#g2)"/>
+      <text x="430" y="50" text-anchor="middle" fill="#5b6372" font-size="11">② webhook</text>
+      <rect x="485" y="25" width="165" height="70" rx="10" fill="#e3f6ee" stroke="#1f9d6a" stroke-width="2"/>
+      <text x="567" y="55" text-anchor="middle" font-weight="700">Shop's server</text><text x="567" y="75" text-anchor="middle" fill="#5b6372">/webhooks</text>
+      <rect x="230" y="125" width="420" height="62" rx="8" fill="#1f2430"/>
+      <text x="245" y="148" fill="#9fb4d9" font-family="Consolas" font-size="12">POST https://shop.com/webhooks</text>
+      <text x="245" y="170" fill="#e9edf5" font-family="Consolas" font-size="12">{ "event": "payment.paid", "order": 123, "amount": 500 }</text>
+      <text x="567" y="117" text-anchor="middle" fill="#5b6372" font-size="11">③ shop marks order as paid, ships it</text>
+    </svg>
+    <figcaption>A webhook is just an HTTP POST request sent automatically when an event happens.</figcaption>
+  </figure>
+
+  <p><b>Who sends webhooks?</b> Almost every big platform: Razorpay, Stripe, PayPal (payments), Shopify (orders), GitHub (code pushes), Slack, Twilio (SMS). There are whole companies, like Svix and Hookdeck, whose only product is "we deliver your webhooks for you". FairHook is a small version of what they build.</p>
+
+  <div class="box idea"><b class="t">Key point</b>
+    Sending one webhook is easy. Sending <b>millions</b> of webhooks to <b>thousands</b> of different customers, some of whose servers are slow, broken or malicious, <b>reliably and fairly</b>, is hard. That hard part is FairHook.
+  </div>
+</section>
+
+<!-- ======================= 3. PROBLEM ======================= -->
+<section class="chapter">
+  <h2>3. The problem FairHook solves</h2>
+  <p>Imagine the simplest possible webhook sender: one line of messages, and 4 workers taking them in order.</p>
+
+  <figure>
+    <svg width="660" height="220" viewBox="0 0 660 220" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="12">
+      <text x="10" y="20" font-weight="700" font-size="13">Naive sender: one shared line (First-In-First-Out)</text>
+      <g>
+        <rect x="10" y="40" width="48" height="40" rx="6" fill="#fde8e8" stroke="#d64545"/><text x="34" y="65" text-anchor="middle">C</text>
+        <rect x="62" y="40" width="48" height="40" rx="6" fill="#fde8e8" stroke="#d64545"/><text x="86" y="65" text-anchor="middle">C</text>
+        <rect x="114" y="40" width="48" height="40" rx="6" fill="#fde8e8" stroke="#d64545"/><text x="138" y="65" text-anchor="middle">C</text>
+        <rect x="166" y="40" width="48" height="40" rx="6" fill="#fde8e8" stroke="#d64545"/><text x="190" y="65" text-anchor="middle">C</text>
+        <rect x="218" y="40" width="48" height="40" rx="6" fill="#e3f6ee" stroke="#1f9d6a"/><text x="242" y="65" text-anchor="middle">A</text>
+        <rect x="270" y="40" width="48" height="40" rx="6" fill="#e3f6ee" stroke="#1f9d6a"/><text x="294" y="65" text-anchor="middle">B</text>
+        <rect x="322" y="40" width="48" height="40" rx="6" fill="#e3f6ee" stroke="#1f9d6a"/><text x="346" y="65" text-anchor="middle">A</text>
+        <rect x="374" y="40" width="48" height="40" rx="6" fill="#e3f6ee" stroke="#1f9d6a"/><text x="398" y="65" text-anchor="middle">B</text>
+      </g>
+      <text x="215" y="100" text-anchor="middle" fill="#5b6372">← front of the line ............ healthy messages stuck behind →</text>
+      <g>
+        <rect x="460" y="30" width="190" height="130" rx="10" fill="#f5f7fb" stroke="#d9dee7"/>
+        <text x="555" y="50" text-anchor="middle" font-weight="700">4 workers</text>
+        <text x="475" y="75">👷 waiting on C … 30 s</text>
+        <text x="475" y="97">👷 waiting on C … 30 s</text>
+        <text x="475" y="119">👷 waiting on C … 30 s</text>
+        <text x="475" y="141">👷 waiting on C … 30 s</text>
+      </g>
+      <rect x="10" y="175" width="640" height="38" rx="8" fill="#fde8e8" stroke="#d64545"/>
+      <text x="330" y="199" text-anchor="middle" font-weight="700" fill="#a12d2d">All workers are stuck on broken Shop C. Shops A and B wait for minutes, even though they're healthy.</text>
+    </svg>
+    <figcaption>"Head-of-line blocking" / the "noisy neighbour" problem.</figcaption>
+  </figure>
+
+  <div class="box analogy"><b class="t">Analogy: the bank counter</b>
+    A bank has 4 counters and one line. Four people with very complicated problems reach the counters and each takes an hour. Everyone else, people who just want to deposit a cheque in 30 seconds, waits an hour too. That's unfair, and it's exactly what happens to webhooks.
+  </div>
+
+  <h3>The full list of things that go wrong</h3>
+  <table>
+    <tr><th>Problem</th><th>What it means</th><th>FairHook's answer</th></tr>
+    <tr><td>Noisy neighbour</td><td>One slow customer blocks everyone</td><td>Fair turns + per-customer limits (Part 3, 5)</td></tr>
+    <tr><td>Crashes</td><td>A worker dies halfway through sending</td><td>Leases: work is automatically taken over (Part 4)</td></tr>
+    <tr><td>Frozen workers</td><td>A worker pauses, wakes up later and overwrites newer results</td><td>Fencing tokens (Part 4)</td></tr>
+    <tr><td>Duplicates</td><td>Same event submitted twice</td><td>Idempotency keys (Part 1)</td></tr>
+    <tr><td>Hanging servers</td><td>Customer server never replies</td><td>Hard timeouts (Part 6)</td></tr>
+    <tr><td>Temporary failures</td><td>Customer is down for 5 minutes</td><td>Retries with backoff (Part 7)</td></tr>
+    <tr><td>Permanently broken</td><td>Customer down for days</td><td>Circuit breaker + dead-letter pile (Part 7, 8)</td></tr>
+    <tr><td>Fake messages</td><td>Someone pretends to be you</td><td>HMAC signatures (Part 9)</td></tr>
+    <tr><td>Attackers</td><td>Customer registers an internal address to attack you</td><td>SSRF protection (Part 10)</td></tr>
+  </table>
+</section>
+
+<!-- ======================= 4. BIG PICTURE ======================= -->
+<section class="chapter">
+  <h2>4. FairHook in one picture</h2>
+  <figure>
+    <svg width="680" height="430" viewBox="0 0 680 430" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="12">
+      <defs><marker id="k" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2430"/></marker></defs>
+      <!-- client -->
+      <rect x="10" y="20" width="140" height="60" rx="10" fill="#fff4dc" stroke="#c98a12" stroke-width="2"/>
+      <text x="80" y="45" text-anchor="middle" font-weight="700">Your app</text><text x="80" y="63" text-anchor="middle" fill="#5b6372">"send this event"</text>
+      <line x1="150" y1="50" x2="228" y2="50" stroke="#1f2430" stroke-width="2" marker-end="url(#k)"/>
+      <text x="189" y="42" text-anchor="middle" font-size="10">POST /events</text>
+      <!-- ingestion -->
+      <rect x="232" y="20" width="160" height="60" rx="10" fill="#e6efff" stroke="#2f6fde" stroke-width="2"/>
+      <text x="312" y="45" text-anchor="middle" font-weight="700">① Ingestion API</text><text x="312" y="63" text-anchor="middle" fill="#5b6372">saves it, replies 202</text>
+      <line x1="312" y1="80" x2="312" y2="128" stroke="#1f2430" stroke-width="2" marker-end="url(#k)"/>
+      <!-- postgres -->
+      <rect x="182" y="132" width="260" height="110" rx="14" fill="#efe8ff" stroke="#7a4fd6" stroke-width="2"/>
+      <text x="312" y="155" text-anchor="middle" font-weight="700" font-size="13">PostgreSQL database</text>
+      <text x="312" y="176" text-anchor="middle">endpoints (customers + circuit state)</text>
+      <text x="312" y="196" text-anchor="middle">deliveries (the waiting line)</text>
+      <text x="312" y="216" text-anchor="middle">delivery_attempts (history log)</text>
+      <!-- workers -->
+      <rect x="10" y="280" width="200" height="130" rx="12" fill="#f5f7fb" stroke="#1f2430" stroke-width="1.5"/>
+      <text x="110" y="300" text-anchor="middle" font-weight="700">Worker 1 (Java program)</text>
+      <text x="22" y="322">② Fair Claimer: grabs a fair batch</text>
+      <text x="22" y="342">③ Dispatcher: virtual threads</text>
+      <text x="22" y="362">④ HTTP client: sign, send, time out</text>
+      <text x="22" y="382">⑤ Recorder: save result safely</text>
+      <text x="22" y="402">⑥ Lease reaper: rescue stuck jobs</text>
+      <rect x="230" y="280" width="200" height="130" rx="12" fill="#f5f7fb" stroke="#1f2430" stroke-width="1.5"/>
+      <text x="330" y="300" text-anchor="middle" font-weight="700">Worker 2 (same program)</text>
+      <text x="330" y="345" text-anchor="middle" fill="#5b6372">identical copy:</text>
+      <text x="330" y="363" text-anchor="middle" fill="#5b6372">if Worker 1 dies,</text>
+      <text x="330" y="381" text-anchor="middle" fill="#5b6372">Worker 2 keeps going</text>
+      <line x1="250" y1="242" x2="130" y2="278" stroke="#7a4fd6" stroke-width="2" marker-end="url(#k)"/>
+      <line x1="330" y1="242" x2="330" y2="278" stroke="#7a4fd6" stroke-width="2" marker-end="url(#k)"/>
+      <!-- customers -->
+      <rect x="500" y="250" width="170" height="40" rx="8" fill="#e3f6ee" stroke="#1f9d6a"/><text x="585" y="275" text-anchor="middle">Shop A server ✓</text>
+      <rect x="500" y="305" width="170" height="40" rx="8" fill="#e3f6ee" stroke="#1f9d6a"/><text x="585" y="330" text-anchor="middle">Shop B server ✓</text>
+      <rect x="500" y="360" width="170" height="40" rx="8" fill="#fde8e8" stroke="#d64545"/><text x="585" y="385" text-anchor="middle">Shop C server ✗</text>
+      <line x1="430" y1="320" x2="496" y2="272" stroke="#1f9d6a" stroke-width="2" marker-end="url(#k)"/>
+      <line x1="430" y1="330" x2="496" y2="325" stroke="#1f9d6a" stroke-width="2" marker-end="url(#k)"/>
+      <line x1="430" y1="345" x2="496" y2="378" stroke="#d64545" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#k)"/>
+      <text x="585" y="236" text-anchor="middle" font-weight="700">Customers' servers</text>
+      <!-- note -->
+      <rect x="470" y="20" width="200" height="190" rx="10" fill="#e3f6ee" stroke="#b8e6d2"/>
+      <text x="570" y="42" text-anchor="middle" font-weight="700">What's NOT here</text>
+      <text x="485" y="66">✗ No Kafka / RabbitMQ</text>
+      <text x="485" y="88">✗ No Redis</text>
+      <text x="485" y="110">✗ No Docker / Kubernetes</text>
+      <text x="485" y="140" fill="#1f6b4b">Only Java + PostgreSQL.</text>
+      <text x="485" y="160" fill="#1f6b4b">The database itself is</text>
+      <text x="485" y="180" fill="#1f6b4b">the queue. Simpler to run,</text>
+      <text x="485" y="200" fill="#1f6b4b">harder (more impressive) to build.</text>
+    </svg>
+    <figcaption>The whole system. Numbers ①–⑥ are explained in the following chapters.</figcaption>
+  </figure>
+  <div class="box analogy"><b class="t">Analogy: a post office</b>
+    ① The front desk accepts letters and writes each one in the big logbook (database). ② Postmen take a few letters for <i>each</i> street, never all letters for one street. ③–④ They deliver, but won't wait more than 5 seconds at any door. ⑤ They come back and tick the logbook. ⑥ A supervisor checks for postmen who never came back, and hands their letters to someone else.
+  </div>
+</section>
+
+<!-- ======================= 5. JOURNEY ======================= -->
+<section class="chapter">
+  <h2>5. The journey of one message, step by step</h2>
+  <p>Let's follow a single event: "Order #123 was paid", going to Shop A.</p>
+  <ul class="steps">
+    <li><span class="num">1</span><b>Register the customer (once).</b> Shop A is added with <code>POST /endpoints</code>: its URL, a secret key for signing, and its limits (e.g., at most 10 messages in flight at once, at most 8 attempts).</li>
+    <li><span class="num">2</span><b>Your app submits the event.</b> <code>POST /events</code> with the endpoint ID, an <i>idempotency key</i> (a unique name for this event, like <code>order-123-paid</code>), the event type and the payload.</li>
+    <li><span class="num">3</span><b>FairHook saves it and answers immediately</b> with <code>202 Accepted</code> ("got it, I'll deliver it"). Your app doesn't wait for Shop A. A row appears in the <code>deliveries</code> table with status <b>PENDING</b>.</li>
+    <li><span class="num">4</span><b>A worker claims it.</b> Every ~50 ms the Fair Claimer asks the database for a fair batch of PENDING rows. Our row becomes <b>IN_FLIGHT</b>, gets a <i>lease</i> (30 s deadline) and a new <i>fence token</i> number.</li>
+    <li><span class="num">5</span><b>It's sent</b> on a virtual thread: signed with HMAC, POSTed to Shop A, with a 2 s connect / 5 s total deadline and a 64 KB reply limit.</li>
+    <li><span class="num">6</span><b>The result is recorded</b>, but only if this worker's fence token is still the current one:
+      <ul>
+        <li>2xx → <b>DELIVERED</b> ✓</li>
+        <li>500 / timeout / 429 → back to <b>PENDING</b> with a later <code>next_attempt_at</code> (retry)</li>
+        <li>other 4xx → <b>FAILED</b> (no point retrying)</li>
+        <li>too many attempts → <b>DLQ</b> (dead-letter pile)</li>
+      </ul>
+      Every try is also written to <code>delivery_attempts</code> as history.</li>
+    <li><span class="num">7</span><b>The circuit breaker is updated.</b> If Shop A has now failed 5 times in a row, it's switched OFF for 30 s.</li>
+  </ul>
+
+  <figure>
+    <svg width="660" height="200" viewBox="0 0 660 200" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="12">
+      <defs><marker id="s" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2430"/></marker></defs>
+      <rect x="10" y="80" width="110" height="44" rx="22" fill="#fff4dc" stroke="#c98a12" stroke-width="2"/><text x="65" y="107" text-anchor="middle" font-weight="700">PENDING</text>
+      <rect x="200" y="80" width="110" height="44" rx="22" fill="#e6efff" stroke="#2f6fde" stroke-width="2"/><text x="255" y="107" text-anchor="middle" font-weight="700">IN_FLIGHT</text>
+      <rect x="420" y="10" width="120" height="40" rx="20" fill="#e3f6ee" stroke="#1f9d6a" stroke-width="2"/><text x="480" y="35" text-anchor="middle" font-weight="700">DELIVERED</text>
+      <rect x="420" y="80" width="120" height="40" rx="20" fill="#fde8e8" stroke="#d64545" stroke-width="2"/><text x="480" y="105" text-anchor="middle" font-weight="700">FAILED</text>
+      <rect x="420" y="150" width="120" height="40" rx="20" fill="#efe8ff" stroke="#7a4fd6" stroke-width="2"/><text x="480" y="175" text-anchor="middle" font-weight="700">DLQ</text>
+      <line x1="120" y1="95" x2="196" y2="95" stroke="#1f2430" stroke-width="2" marker-end="url(#s)"/><text x="158" y="86" text-anchor="middle" font-size="10">claimed</text>
+      <path d="M200,115 C160,150 120,150 100,126" fill="none" stroke="#1f2430" stroke-width="2" marker-end="url(#s)"/><text x="150" y="160" text-anchor="middle" font-size="10">retry later / lease expired</text>
+      <line x1="310" y1="92" x2="416" y2="32" stroke="#1f9d6a" stroke-width="2" marker-end="url(#s)"/><text x="355" y="52" font-size="10">2xx</text>
+      <line x1="310" y1="102" x2="416" y2="100" stroke="#d64545" stroke-width="2" marker-end="url(#s)"/><text x="345" y="96" font-size="10">4xx</text>
+      <line x1="310" y1="112" x2="416" y2="168" stroke="#7a4fd6" stroke-width="2" marker-end="url(#s)"/><text x="330" y="150" font-size="10">out of attempts</text>
+      <text x="560" y="35" font-size="11" fill="#5b6372">done ✓</text>
+      <text x="560" y="105" font-size="11" fill="#5b6372">done, gave up</text>
+      <text x="560" y="175" font-size="11" fill="#5b6372">needs a human</text>
+    </svg>
+    <figcaption>The life of a delivery. In code: <code>domain/DeliveryStatus.java</code>.</figcaption>
+  </figure>
+</section>
+
+<!-- ======================= PART 1 ======================= -->
+<section class="chapter">
+  <h2>6. Part 1: Receiving messages (and ignoring duplicates)</h2>
+  <p>When your app calls <code>POST /events</code>, FairHook does three things:</p>
+  <ol>
+    <li><b>Checks the size</b>: payloads above 256 KB are rejected. (Otherwise someone could send a 5 GB message and fill the disk.)</li>
+    <li><b>Stores the payload as raw bytes</b>, exactly as received. It never re-formats the JSON, because the signature (Part 9) must be calculated over the exact bytes.</li>
+    <li><b>Inserts the row only if it's new</b>, using the idempotency key.</li>
+  </ol>
+
+  <h3>What is idempotency?</h3>
+  <p>"Idempotent" means "doing it twice has the same effect as doing it once". Networks are unreliable: your app might send "Order #123 paid", not get a reply because the Wi-Fi blinked, and send it again. Without protection, Shop A would get two "paid" messages and might ship two parcels.</p>
+
+  <div class="box analogy"><b class="t">Analogy: the guest list</b>
+    A party bouncer has a list. When "Rahul" arrives, he's ticked off. If "Rahul" arrives again, the bouncer says "you're already in", and doesn't let in a second Rahul.
+  </div>
+
+<pre>INSERT INTO deliveries (...) VALUES (...)
+ON CONFLICT (endpoint_id, idempotency_key) DO NOTHING   -- second copy is silently ignored
+RETURNING ...;</pre>
+  <p>The database has a <b>unique rule</b>: the pair (endpoint, idempotency key) can exist only once. If the same pair arrives again, the database ignores it and FairHook returns the <i>original</i> delivery with <code>"deduplicated": true</code>. Because the database enforces this, it works even if two copies arrive at the exact same millisecond on two different workers.</p>
+
+  <h3>Why reply "202 Accepted" instead of "200 OK"?</h3>
+  <p>202 means "I've accepted the job and will do it later". Your app doesn't wait for Shop A's slow server; it gets an answer in milliseconds. The slow part happens in the background.</p>
+
+  <div class="box code-note"><b class="t">Where in the code</b>
+    <code>api/EventIngestionController.java</code> (reads the request with a size cap) → <code>api/RawEventRequestParser.java</code> (pulls out the fields without changing payload bytes) → <code>service/EventIngestionService.java</code> → <code>repository/DeliveryRepository.insertIdempotent()</code>.
+  </div>
+</section>
+
+<!-- ======================= PART 2 ======================= -->
+<section class="chapter">
+  <h2>7. Part 2: The database as a waiting line (SKIP LOCKED)</h2>
+  <p>Most systems use a separate "message queue" product (Kafka, RabbitMQ, Redis) to hold work. FairHook uses <b>only PostgreSQL</b>: the <code>deliveries</code> table <i>is</i> the queue.</p>
+
+  <h3>The challenge: two workers, one table</h3>
+  <p>Worker 1 and Worker 2 both look at the table at the same moment and both see "message #7 is PENDING". If both take it, Shop A gets the message twice. We need each row to be taken by <b>exactly one</b> worker.</p>
+
+  <h3>The trick: <code>FOR UPDATE SKIP LOCKED</code></h3>
+  <ul>
+    <li><b>FOR UPDATE</b> = "lock these rows; I'm about to change them". Nobody else can take a locked row.</li>
+    <li><b>SKIP LOCKED</b> = "if a row is already locked by someone else, don't wait, just skip it and give me the next free one".</li>
+  </ul>
+
+  <figure>
+    <svg width="660" height="230" viewBox="0 0 660 230" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="12">
+      <text x="330" y="18" text-anchor="middle" font-weight="700" font-size="13">deliveries table (status = PENDING)</text>
+      <g font-family="Consolas" font-size="12">
+        <rect x="230" y="30" width="200" height="30" fill="#e6efff" stroke="#2f6fde"/><text x="245" y="50">#1  🔒 Worker 1</text>
+        <rect x="230" y="60" width="200" height="30" fill="#e6efff" stroke="#2f6fde"/><text x="245" y="80">#2  🔒 Worker 1</text>
+        <rect x="230" y="90" width="200" height="30" fill="#e6efff" stroke="#2f6fde"/><text x="245" y="110">#3  🔒 Worker 1</text>
+        <rect x="230" y="120" width="200" height="30" fill="#e3f6ee" stroke="#1f9d6a"/><text x="245" y="140">#4  🔒 Worker 2</text>
+        <rect x="230" y="150" width="200" height="30" fill="#e3f6ee" stroke="#1f9d6a"/><text x="245" y="170">#5  🔒 Worker 2</text>
+        <rect x="230" y="180" width="200" height="30" fill="#e3f6ee" stroke="#1f9d6a"/><text x="245" y="200">#6  🔒 Worker 2</text>
+      </g>
+      <rect x="20" y="70" width="150" height="60" rx="10" fill="#e6efff" stroke="#2f6fde" stroke-width="2"/><text x="95" y="96" text-anchor="middle" font-weight="700">Worker 1</text><text x="95" y="114" text-anchor="middle" font-size="11">"give me 3"</text>
+      <rect x="490" y="120" width="150" height="60" rx="10" fill="#e3f6ee" stroke="#1f9d6a" stroke-width="2"/><text x="565" y="146" text-anchor="middle" font-weight="700">Worker 2</text><text x="565" y="164" text-anchor="middle" font-size="11">"give me 3"</text>
+      <line x1="170" y1="100" x2="228" y2="75" stroke="#2f6fde" stroke-width="2"/>
+      <line x1="490" y1="150" x2="432" y2="150" stroke="#1f9d6a" stroke-width="2"/>
+      <text x="565" y="200" text-anchor="middle" font-size="11" fill="#5b6372">#1–3 locked → skipped,</text>
+      <text x="565" y="216" text-anchor="middle" font-size="11" fill="#5b6372">gets #4–6 instead</text>
+    </svg>
+    <figcaption>Both workers ask at the same time. Nobody waits and nobody gets the same row.</figcaption>
+  </figure>
+
+  <div class="box analogy"><b class="t">Analogy: the bakery counter</b>
+    Pastries are on a counter. Each person puts their hand on the pastry they want (lock). If you see someone's hand already on a pastry, you don't stand there waiting. You take the next one (skip locked). Everyone gets a different pastry, fast.
+  </div>
+
+  <h3>Why "Postgres only" is a selling point</h3>
+  <ul>
+    <li><b>One less system to run.</b> No Kafka cluster to install, monitor and pay for.</li>
+    <li><b>No "dual write" bug.</b> If your app saves an order <i>and</i> queues a webhook in the same database transaction, either both happen or neither happens. With Kafka you write to two places, and one can fail.</li>
+    <li><b>Good enough for a lot of real traffic</b> (thousands of messages per second) with the right indexes.</li>
+  </ul>
+
+  <h3>Keeping the table fast: partial indexes</h3>
+  <p>An <b>index</b> is like the index at the back of a book: it lets the database find rows without reading every page. A <b>partial index</b> only covers <i>some</i> rows. FairHook's indexes only cover <code>PENDING</code> and <code>IN_FLIGHT</code> rows, so even after millions of DELIVERED rows pile up, finding the next job stays fast.</p>
+  <div class="box code-note"><b class="t">Where in the code</b>
+    <code>src/main/resources/db/migration/V1__init.sql</code> (tables + partial indexes) and <code>repository/DeliveryRepository.claimClosedBatch()</code> (the claim query).
+  </div>
+</section>
+
+<!-- ======================= PART 3 ======================= -->
+<section class="chapter">
+  <h2>8. Part 3: Fair turns for every customer</h2>
+  <p>SKIP LOCKED stops two workers taking the same message. But it doesn't stop one customer with 10,000 waiting messages from taking every worker. FairHook adds <b>fairness</b> on top.</p>
+
+  <h3>How the fair batch is chosen</h3>
+  <ol>
+    <li>Look only at customers that are <b>ACTIVE</b> and whose circuit breaker is <b>CLOSED</b> (healthy, see Part 8).</li>
+    <li>For each customer, check how many of its messages are already being delivered. If it's at its limit (<code>max_in_flight</code>), skip it this round.</li>
+    <li>From each remaining customer, take <b>at most 5</b> (<code>per-endpoint-cap</code>) of its oldest due messages.</li>
+    <li>Number them inside each customer: 1st, 2nd, 3rd… Then sort by that number: everyone's 1st message, then everyone's 2nd, and so on. That's <b>round-robin</b>.</li>
+    <li>Take the first 50 (<code>batch-size</code>), lock them with SKIP LOCKED, mark them IN_FLIGHT.</li>
+  </ol>
+
+  <figure>
+    <svg width="660" height="250" viewBox="0 0 660 250" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="12">
+      <text x="10" y="18" font-weight="700">Waiting messages per customer</text>
+      <text x="10" y="50">Shop A</text><g fill="#e3f6ee" stroke="#1f9d6a"><rect x="70" y="35" width="30" height="24" rx="4"/><rect x="104" y="35" width="30" height="24" rx="4"/></g>
+      <text x="10" y="85">Shop B</text><g fill="#e3f6ee" stroke="#1f9d6a"><rect x="70" y="70" width="30" height="24" rx="4"/><rect x="104" y="70" width="30" height="24" rx="4"/><rect x="138" y="70" width="30" height="24" rx="4"/></g>
+      <text x="10" y="120">Shop C</text><g fill="#fde8e8" stroke="#d64545"><rect x="70" y="105" width="30" height="24" rx="4"/><rect x="104" y="105" width="30" height="24" rx="4"/><rect x="138" y="105" width="30" height="24" rx="4"/><rect x="172" y="105" width="30" height="24" rx="4"/><rect x="206" y="105" width="30" height="24" rx="4"/><rect x="240" y="105" width="30" height="24" rx="4"/></g>
+      <text x="278" y="122" fill="#a12d2d">… 10,000 more</text>
+      <text x="10" y="170" font-weight="700">Batch picked by FairHook (round-robin)</text>
+      <g font-size="11" font-weight="700">
+        <rect x="10" y="182" width="44" height="30" rx="4" fill="#e3f6ee" stroke="#1f9d6a"/><text x="32" y="202" text-anchor="middle">A1</text>
+        <rect x="58" y="182" width="44" height="30" rx="4" fill="#e3f6ee" stroke="#1f9d6a"/><text x="80" y="202" text-anchor="middle">B1</text>
+        <rect x="106" y="182" width="44" height="30" rx="4" fill="#fde8e8" stroke="#d64545"/><text x="128" y="202" text-anchor="middle">C1</text>
+        <rect x="154" y="182" width="44" height="30" rx="4" fill="#e3f6ee" stroke="#1f9d6a"/><text x="176" y="202" text-anchor="middle">A2</text>
+        <rect x="202" y="182" width="44" height="30" rx="4" fill="#e3f6ee" stroke="#1f9d6a"/><text x="224" y="202" text-anchor="middle">B2</text>
+        <rect x="250" y="182" width="44" height="30" rx="4" fill="#fde8e8" stroke="#d64545"/><text x="272" y="202" text-anchor="middle">C2</text>
+        <rect x="298" y="182" width="44" height="30" rx="4" fill="#e3f6ee" stroke="#1f9d6a"/><text x="320" y="202" text-anchor="middle">B3</text>
+        <rect x="346" y="182" width="44" height="30" rx="4" fill="#fde8e8" stroke="#d64545"/><text x="368" y="202" text-anchor="middle">C3</text>
+        <rect x="394" y="182" width="44" height="30" rx="4" fill="#fde8e8" stroke="#d64545"/><text x="416" y="202" text-anchor="middle">C4</text>
+        <rect x="442" y="182" width="44" height="30" rx="4" fill="#fde8e8" stroke="#d64545"/><text x="464" y="202" text-anchor="middle">C5</text>
+      </g>
+      <text x="500" y="202" fill="#5b6372">stop: C hit its cap of 5</text>
+      <text x="10" y="238" fill="#5b6372">Shop C's 10,000 messages can never push A and B out of the batch.</text>
+    </svg>
+    <figcaption>Everyone's 1st message, then everyone's 2nd… with a cap per customer.</figcaption>
+  </figure>
+
+  <div class="box analogy"><b class="t">Analogy: serving food at a party</b>
+    Instead of giving the whole pot to the first person in line, you give one spoon to each guest, then a second spoon to each guest, and nobody gets more than five spoons per round.
+  </div>
+
+  <h3>Backpressure: don't grab more than you can carry</h3>
+  <p>Before asking the database for work, the claimer first checks how many free "delivery slots" this worker has (out of 200). If only 12 slots are free, it asks for at most 12 messages. So the worker never builds up a huge pile of claimed-but-not-started work in memory. That idea is called <b>backpressure</b>.</p>
+  <div class="box code-note"><b class="t">Where in the code</b>
+    <code>delivery/FairClaimer.java</code> (the loop: reserve slots → claim → hand to dispatcher, every 50 ms) and the SQL in <code>DeliveryRepository.claimClosedBatch()</code> (uses <code>ROW_NUMBER() OVER (PARTITION BY endpoint_id)</code> for the round-robin numbering).
+  </div>
+</section>
+
+<!-- ======================= PART 4 ======================= -->
+<section class="chapter">
+  <h2>9. Part 4: Leases and fencing tokens (surviving crashes)</h2>
+  <p>This is the most "senior-engineer" idea in the project, and the one interviewers like most.</p>
+
+  <h3>Problem 1: a worker crashes mid-delivery</h3>
+  <p>Worker 1 claims message #7 (status IN_FLIGHT) and then crashes. Nobody will ever finish #7. It's stuck forever.</p>
+  <p><b>Solution: a lease.</b> When a worker claims a message, it gets it for a limited time, 30 seconds (<code>lease_until</code>). A background job called the <b>Lease Reaper</b> runs every 5 seconds and looks for IN_FLIGHT messages whose lease has expired. It puts them back to PENDING so another worker can take them.</p>
+  <div class="box analogy"><b class="t">Analogy: the library book</b>
+    You borrow a book for 2 weeks. If you don't return it, the library doesn't wait forever. After the due date, it's marked lost and given to the next person in line.
+  </div>
+
+  <h3>Problem 2: the "zombie" worker</h3>
+  <p>Worse case: Worker 1 doesn't crash, it just <b>freezes</b> for 40 seconds (a long garbage-collection pause, the laptop sleeps, etc.). Meanwhile:</p>
+  <ol>
+    <li>The lease expires; the reaper hands #7 to Worker 2.</li>
+    <li>Worker 2 delivers it and records "DELIVERED".</li>
+    <li>Worker 1 wakes up, still thinking it owns #7, gets a timeout error, and writes "FAILED, retry later". It has <b>overwritten the correct result</b> with a wrong one, and Shop A gets the message again.</li>
+  </ol>
+
+  <h3>Solution: fencing tokens</h3>
+  <p>Every time a message is claimed (or rescued by the reaper), its <code>fence_token</code> number goes up by 1. Each worker remembers the token it was given. When it saves a result, it says: <i>"update this row <b>only if</b> the token is still the one I was given"</i>.</p>
+<pre>UPDATE deliveries SET status = 'DELIVERED', ...
+WHERE id = :id
+  AND fence_token = :myToken      -- the "fence"
+  AND status = 'IN_FLIGHT';
+-- 1 row changed  → I was still the owner, result saved
+-- 0 rows changed → someone took over; my result is thrown away (logged as STALE_FENCE_REJECTED)</pre>
+
+  <figure>
+    <svg width="660" height="250" viewBox="0 0 660 250" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="11.5">
+      <defs><marker id="t" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6372"/></marker></defs>
+      <line x1="90" y1="225" x2="650" y2="225" stroke="#5b6372" stroke-width="1.5" marker-end="url(#t)"/><text x="640" y="243" text-anchor="end" fill="#5b6372">time →</text>
+      <text x="10" y="60" font-weight="700">Worker 1</text>
+      <text x="10" y="130" font-weight="700">Worker 2</text>
+      <text x="10" y="195" font-weight="700">Database</text>
+      <rect x="95" y="42" width="90" height="28" rx="6" fill="#e6efff" stroke="#2f6fde"/><text x="140" y="61" text-anchor="middle">claims, token=1</text>
+      <rect x="190" y="42" width="270" height="28" rx="6" fill="#f5f7fb" stroke="#d9dee7" stroke-dasharray="5 4"/><text x="325" y="61" text-anchor="middle" fill="#5b6372">❄ frozen (paused) …</text>
+      <rect x="470" y="42" width="180" height="28" rx="6" fill="#fde8e8" stroke="#d64545"/><text x="560" y="61" text-anchor="middle">writes with token=1 → 0 rows ✗</text>
+      <rect x="290" y="112" width="100" height="28" rx="6" fill="#e3f6ee" stroke="#1f9d6a"/><text x="340" y="131" text-anchor="middle">claims, token=2</text>
+      <rect x="395" y="112" width="70" height="28" rx="6" fill="#e3f6ee" stroke="#1f9d6a"/><text x="430" y="131" text-anchor="middle">delivers ✓</text>
+      <rect x="95" y="178" width="140" height="28" rx="6" fill="#efe8ff" stroke="#7a4fd6"/><text x="165" y="197" text-anchor="middle">token=1, lease 30 s</text>
+      <rect x="240" y="178" width="45" height="28" rx="6" fill="#fff4dc" stroke="#c98a12"/><text x="262" y="197" text-anchor="middle">expired</text>
+      <rect x="290" y="178" width="175" height="28" rx="6" fill="#efe8ff" stroke="#7a4fd6"/><text x="377" y="197" text-anchor="middle">token=2 → DELIVERED</text>
+      <rect x="470" y="178" width="180" height="28" rx="6" fill="#e3f6ee" stroke="#1f9d6a"/><text x="560" y="197" text-anchor="middle">stays DELIVERED (protected)</text>
+    </svg>
+    <figcaption>The zombie worker's late write is rejected because its token (1) is no longer current (2).</figcaption>
+  </figure>
+
+  <div class="box analogy"><b class="t">Analogy: hotel key cards</b>
+    When you check out and a new guest checks in, the hotel issues a <i>new</i> key card version. Your old card still exists in your pocket, but the door no longer accepts it.
+  </div>
+
+  <div class="box idea"><b class="t">Important honesty point: "at-least-once" delivery</b>
+    Fencing protects the <i>database</i> from wrong results. It cannot "un-send" an HTTP request. In the zombie story, Shop A may still receive the message twice. That's why every webhook carries the same <code>X-Webhook-Id</code> header on every attempt: the customer can use it to ignore duplicates. Every real webhook system (Stripe, GitHub…) works this way: <b>at-least-once</b>, never "exactly-once".
+  </div>
+  <div class="box code-note"><b class="t">Where in the code</b>
+    <code>delivery/LeaseReaper.java</code> + <code>DeliveryRepository.reclaimExpiredLeases()</code> (rescue), <code>delivery/DeliveryOutcomeRecorder.java</code> + <code>commitDelivered / commitRetry / commitTerminalFailure</code> (fenced saves). Tested in <code>chaos/MultiWorkerChaosIT.java</code>.
+  </div>
+</section>
+
+<!-- ======================= PART 5 ======================= -->
+<section class="chapter">
+  <h2>10. Part 5: Virtual threads and semaphores</h2>
+  <h3>Most of webhook delivery is waiting</h3>
+  <p>Sending a webhook takes maybe 1 ms of real computer work and then 300 ms to 5 s of <b>waiting</b> for the other server to reply. With normal threads, each waiting delivery holds a whole thread (~1 MB of memory). 1,000 slow deliveries = 1,000 threads = trouble.</p>
+
+  <h3>Virtual threads (Java 21)</h3>
+  <p>A <b>virtual thread</b> is a very lightweight thread managed by Java itself. While it's waiting for the network, it steps aside and lets a real thread do other work. You can have hundreds of thousands of them.</p>
+  <div class="box analogy"><b class="t">Analogy: waiters in a restaurant</b>
+    Old way: one waiter per table, standing next to it while the customer reads the menu for 10 minutes. You need 100 waiters for 100 tables. Virtual threads: a waiter takes the order, walks away while the kitchen cooks, and serves other tables meanwhile. A few waiters can handle 100 tables.
+  </div>
+
+  <h3>But "cheap" doesn't mean "unlimited": semaphores</h3>
+  <p>Even if threads are free, network connections, memory and the customers' servers are not. So FairHook limits concurrency with <b>semaphores</b>: a counter of permission slips.</p>
+  <figure>
+    <svg width="660" height="170" viewBox="0 0 660 170" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="12">
+      <rect x="10" y="20" width="300" height="130" rx="12" fill="#e6efff" stroke="#2f6fde" stroke-width="2"/>
+      <text x="160" y="45" text-anchor="middle" font-weight="700">Global semaphore: 200 slips</text>
+      <text x="160" y="68" text-anchor="middle">"This worker delivers at most</text>
+      <text x="160" y="86" text-anchor="middle">200 messages at the same time."</text>
+      <text x="160" y="118" text-anchor="middle" font-size="20">🎟🎟🎟🎟🎟🎟🎟 …</text>
+      <rect x="350" y="20" width="300" height="130" rx="12" fill="#e3f6ee" stroke="#1f9d6a" stroke-width="2"/>
+      <text x="500" y="45" text-anchor="middle" font-weight="700">Per-customer limit: max_in_flight</text>
+      <text x="500" y="68" text-anchor="middle">"Shop C may only have 10 of its</text>
+      <text x="500" y="86" text-anchor="middle">messages being delivered at once."</text>
+      <text x="500" y="118" text-anchor="middle">So broken Shop C can tie up at most</text>
+      <text x="500" y="136" text-anchor="middle">10 of the 200 slots.</text>
+    </svg>
+    <figcaption>Two layers of limits: one for the whole worker, one per customer (a "bulkhead").</figcaption>
+  </figure>
+  <p><b>Why "bulkhead"?</b> Ships are divided into sealed compartments called bulkheads. If one compartment floods, the others stay dry and the ship floats. Each customer gets its own compartment of capacity.</p>
+
+  <h3>"Pinning": a virtual-thread trap</h3>
+  <p>In Java 21, if a virtual thread waits inside a <code>synchronized</code> block, it gets <b>pinned</b>: it holds a real thread hostage while waiting, which destroys the benefit. The project has a test, <code>VirtualThreadPinningIT</code>, that records Java Flight Recorder events during 160 concurrent deliveries and checks that <b>zero</b> pinning events happened.</p>
+  <div class="box code-note"><b class="t">Where in the code</b>
+    <code>delivery/WebhookDispatcher.java</code> (virtual-thread executor + global semaphore), <code>delivery/PerEndpointBulkhead.java</code> (per-customer semaphores).
+  </div>
+</section>
+
+<!-- ======================= PART 6 ======================= -->
+<section class="chapter">
+  <h2>11. Part 6: Timeouts and size limits</h2>
+  <p>A customer's server can misbehave in sneaky ways. FairHook protects itself with hard limits:</p>
+  <table>
+    <tr><th>Limit</th><th>Value</th><th>Protects against</th></tr>
+    <tr><td>Connect timeout</td><td>2 s</td><td>Server that doesn't even pick up the phone</td></tr>
+    <tr><td>Total deadline</td><td>5 s</td><td><b>Slow-loris</b>: a server that replies one byte every few seconds, so normal timeouts never trigger. FairHook starts a stopwatch and cancels the whole call at 5 s no matter what.</td></tr>
+    <tr><td>Reply size cap</td><td>64 KB</td><td>Server that replies with a 2 GB response to fill FairHook's memory</td></tr>
+    <tr><td>Redirects</td><td>disabled</td><td>Server saying "go to this other address instead" (a security trick, see Part 10)</td></tr>
+    <tr><td>Incoming payload</td><td>256 KB</td><td>Your own users sending huge events</td></tr>
+  </table>
+  <div class="box analogy"><b class="t">Analogy: phone calls</b>
+    If someone doesn't answer in 2 rings, hang up. If they answer but talk incredibly slowly, hang up at 5 minutes anyway. If they start reading the whole encyclopedia, hang up after the first page.
+  </div>
+  <h3>What each reply means for retrying</h3>
+  <table>
+    <tr><th>Reply</th><th>FairHook does</th><th>Why</th></tr>
+    <tr><td>2xx</td><td>DELIVERED</td><td>Success</td></tr>
+    <tr><td>429 Too Many Requests</td><td>Retry, waiting as long as the <code>Retry-After</code> header says (max 5 min)</td><td>The customer politely asked us to slow down</td></tr>
+    <tr><td>5xx, timeout, connection error</td><td>Retry later</td><td>Probably temporary</td></tr>
+    <tr><td>Other 4xx (400, 401, 404…)</td><td>FAILED immediately</td><td>Retrying a wrong address or a rejected message won't help</td></tr>
+  </table>
+  <div class="box code-note"><b class="t">Where in the code</b>
+    <code>delivery/ApacheWebhookHttpClient.java</code>: uses Apache HttpClient 5, a scheduled "deadline" task that cancels the request, and <code>readBoundedBody()</code> which stops reading after 64 KB.
+  </div>
+</section>
+
+<!-- ======================= PART 7 ======================= -->
+<section class="chapter">
+  <h2>12. Part 7: Retries, backoff and the dead-letter pile</h2>
+  <h3>Exponential backoff</h3>
+  <p>If Shop A is down, retrying every 10 ms would hammer it while it's trying to recover. Instead, FairHook waits longer after each failure, <b>doubling</b> each time: about 0.5 s, 1 s, 2 s, 4 s, 8 s, … up to a maximum of 60 s.</p>
+  <h3>Jitter: adding randomness</h3>
+  <p>If 10,000 messages for Shop A all fail at 12:00:00, plain doubling would make all 10,000 retry at exactly 12:00:01, then 12:00:03… a "thundering herd" that knocks Shop A over again. So FairHook picks a <b>random</b> wait between 0 and the limit ("full jitter"). Retries spread out evenly.</p>
+  <figure>
+    <svg width="660" height="220" viewBox="0 0 660 220" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="11.5">
+      <line x1="60" y1="180" x2="640" y2="180" stroke="#5b6372"/><line x1="60" y1="20" x2="60" y2="180" stroke="#5b6372"/>
+      <text x="350" y="208" text-anchor="middle" fill="#5b6372">attempt number</text>
+      <text x="20" y="100" fill="#5b6372" transform="rotate(-90 20 100)" text-anchor="middle">max wait</text>
+      <g fill="#c4d7fb" stroke="#2f6fde">
+        <rect x="80" y="177" width="50" height="3"/><rect x="150" y="174" width="50" height="6"/><rect x="220" y="168" width="50" height="12"/>
+        <rect x="290" y="156" width="50" height="24"/><rect x="360" y="132" width="50" height="48"/><rect x="430" y="84" width="50" height="96"/>
+        <rect x="500" y="30" width="50" height="150"/><rect x="570" y="30" width="50" height="150"/>
+      </g>
+      <g text-anchor="middle" fill="#1f2430">
+        <text x="105" y="195">1</text><text x="175" y="195">2</text><text x="245" y="195">3</text><text x="315" y="195">4</text><text x="385" y="195">5</text><text x="455" y="195">6</text><text x="525" y="195">7</text><text x="595" y="195">8</text>
+        <text x="105" y="170" font-size="10">0.5s</text><text x="175" y="166" font-size="10">1s</text><text x="245" y="160" font-size="10">2s</text><text x="315" y="150" font-size="10">4s</text><text x="385" y="126" font-size="10">8s</text><text x="455" y="78" font-size="10">16s</text><text x="525" y="24" font-size="10">32s</text><text x="595" y="24" font-size="10">60s cap</text>
+      </g>
+      <g fill="#d64545"><circle cx="112" cy="178" r="3"/><circle cx="168" cy="177" r="3"/><circle cx="238" cy="173" r="3"/><circle cx="300" cy="166" r="3"/><circle cx="398" cy="150" r="3"/><circle cx="447" cy="120" r="3"/><circle cx="530" cy="95" r="3"/><circle cx="585" cy="60" r="3"/></g>
+      <text x="80" y="40" fill="#d64545">● actual wait = random value under the bar (jitter)</text>
+    </svg>
+    <figcaption>The bar is the maximum wait for that attempt; the real wait is a random point below it.</figcaption>
+  </figure>
+  <h3>The dead-letter queue (DLQ)</h3>
+  <p>Each customer has <code>max_attempts</code> (default 8). After the last failed attempt, the message is moved to status <b>DLQ</b>, "dead letters": undeliverable mail kept aside for a human to inspect. It's never silently deleted. Every single try (time, status code, error, first 1 KB of the reply) is kept in the <code>delivery_attempts</code> table, so you can always answer "what happened to message #123?"</p>
+  <div class="box code-note"><b class="t">Where in the code</b>
+    <code>delivery/BackoffCalculator.java</code> (doubling + jitter + parsing <code>Retry-After</code>), <code>DeliveryOutcomeRecorder.applyFencedDeliveryUpdate()</code> (decides DELIVERED / retry / FAILED / DLQ). API to inspect: <code>GET /deliveries</code> and <code>GET /deliveries/{id}</code>.
+  </div>
+</section>
+
+<!-- ======================= PART 8 ======================= -->
+<section class="chapter">
+  <h2>13. Part 8: The circuit breaker</h2>
+  <p>Retries handle short outages. But if Shop C has been down all day, retrying its thousands of messages wastes effort and connections. A <b>circuit breaker</b> stops trying for a while.</p>
+  <div class="box analogy"><b class="t">Analogy: the electrical fuse in your house</b>
+    When something goes badly wrong, the breaker "trips" and cuts power, so nothing burns. After a while you flip it back on carefully to test. If it trips again, you leave it off longer.
+  </div>
+  <figure>
+    <svg width="660" height="240" viewBox="0 0 660 240" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="12">
+      <defs><marker id="c" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2430"/></marker></defs>
+      <circle cx="110" cy="120" r="62" fill="#e3f6ee" stroke="#1f9d6a" stroke-width="3"/><text x="110" y="115" text-anchor="middle" font-weight="700" font-size="15">CLOSED</text><text x="110" y="135" text-anchor="middle" font-size="11">normal, sending</text>
+      <circle cx="330" cy="120" r="62" fill="#fde8e8" stroke="#d64545" stroke-width="3"/><text x="330" y="115" text-anchor="middle" font-weight="700" font-size="15">OPEN</text><text x="330" y="135" text-anchor="middle" font-size="11">paused 30 s</text>
+      <circle cx="550" cy="120" r="62" fill="#fff4dc" stroke="#c98a12" stroke-width="3"/><text x="550" y="115" text-anchor="middle" font-weight="700" font-size="15">HALF_OPEN</text><text x="550" y="135" text-anchor="middle" font-size="11">send 1 test</text>
+      <path d="M160,85 Q220,40 280,85" fill="none" stroke="#1f2430" stroke-width="2" marker-end="url(#c)"/><text x="220" y="45" text-anchor="middle" font-size="11">5 failures in a row</text>
+      <path d="M380,85 Q440,40 500,85" fill="none" stroke="#1f2430" stroke-width="2" marker-end="url(#c)"/><text x="440" y="45" text-anchor="middle" font-size="11">30 s cooldown over</text>
+      <path d="M500,160 Q440,205 380,160" fill="none" stroke="#d64545" stroke-width="2" marker-end="url(#c)"/><text x="440" y="215" text-anchor="middle" font-size="11" fill="#a12d2d">test failed → pause again</text>
+      <path d="M520,178 Q330,250 140,178" fill="none" stroke="#1f9d6a" stroke-width="2" marker-end="url(#c)"/><text x="330" y="238" text-anchor="middle" font-size="11" fill="#1f6b4b">test succeeded → back to normal</text>
+    </svg>
+    <figcaption>The three states. In code: <code>domain/CircuitState.java</code>.</figcaption>
+  </figure>
+  <h3>The special part: shared through the database</h3>
+  <p>Most circuit-breaker libraries (like Resilience4j) keep the state <b>in memory</b>, inside each worker. With 3 workers, each would need to discover separately that Shop C is down, and could disagree. FairHook stores the state in the <code>endpoints</code> table (<code>circuit_state</code>, <code>consecutive_failures</code>, <code>cooldown_until</code>), so <b>all workers see the same breaker</b>. The fair-claim query simply skips customers whose breaker is OPEN.</p>
+  <p>Only <b>one</b> test message is sent in HALF_OPEN, even with many workers, because the endpoint row is also locked with SKIP LOCKED when a worker picks the test message.</p>
+  <div class="box code-note"><b class="t">Where in the code</b>
+    <code>delivery/PostgresCircuitBreakerService.java</code> (state changes as SQL updates), <code>DeliveryRepository.claimHalfOpenProbes()</code> (picks exactly one test message per recovering customer). Tested in <code>CircuitBreakerAndSsrfIT.java</code>.
+  </div>
+</section>
+
+<!-- ======================= PART 9 ======================= -->
+<section class="chapter">
+  <h2>14. Part 9: Signatures (HMAC): proving the message is real</h2>
+  <p>Shop A's <code>/webhooks</code> address is public. Anyone could send it a fake "Order #123 paid!" message to get free products. Shop A needs to know the message really came from you, and wasn't changed on the way.</p>
+  <h3>How it works</h3>
+  <ol>
+    <li>When Shop A registers, you both agree on a <b>secret key</b> (like a password only the two of you know).</li>
+    <li>For each message, FairHook mixes the secret with the message ID, the current time and the exact payload bytes using a math function called <b>HMAC-SHA256</b>. The output is a "signature": a long string like <code>v1=4f2a9c…</code>.</li>
+    <li>The signature is sent in a header along with the message.</li>
+    <li>Shop A does the same calculation with its copy of the secret. If the results match, the message is genuine and unchanged.</li>
+  </ol>
+  <figure>
+    <svg width="660" height="200" viewBox="0 0 660 200" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="12">
+      <defs><marker id="h" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2430"/></marker></defs>
+      <rect x="10" y="20" width="170" height="40" rx="8" fill="#efe8ff" stroke="#7a4fd6"/><text x="95" y="45" text-anchor="middle">🔑 secret key</text>
+      <rect x="10" y="70" width="170" height="40" rx="8" fill="#f5f7fb" stroke="#d9dee7"/><text x="95" y="95" text-anchor="middle">id . timestamp . payload</text>
+      <rect x="230" y="40" width="140" height="50" rx="10" fill="#2f6fde"/><text x="300" y="70" text-anchor="middle" fill="#fff" font-weight="700">HMAC-SHA256</text>
+      <line x1="180" y1="40" x2="228" y2="58" stroke="#1f2430" stroke-width="2" marker-end="url(#h)"/>
+      <line x1="180" y1="90" x2="228" y2="72" stroke="#1f2430" stroke-width="2" marker-end="url(#h)"/>
+      <line x1="370" y1="65" x2="418" y2="65" stroke="#1f2430" stroke-width="2" marker-end="url(#h)"/>
+      <rect x="420" y="45" width="230" height="40" rx="8" fill="#e3f6ee" stroke="#1f9d6a"/><text x="535" y="70" text-anchor="middle" font-family="Consolas">v1=4f2a9c71e0…</text>
+      <rect x="10" y="130" width="640" height="60" rx="8" fill="#1f2430"/>
+      <text x="25" y="152" fill="#9fb4d9" font-family="Consolas">X-Webhook-Id: 7d3c…        (same on every retry → customer can skip duplicates)</text>
+      <text x="25" y="172" fill="#9fb4d9" font-family="Consolas">X-Webhook-Timestamp: 1764521000   X-Webhook-Signature: v1=4f2a9c71e0…</text>
+    </svg>
+    <figcaption>The three headers FairHook adds to every webhook.</figcaption>
+  </figure>
+  <div class="box analogy"><b class="t">Analogy: the wax seal</b>
+    Kings sealed letters with a wax stamp only they owned. If the seal is intact and matches, the letter is real and nobody opened it. HMAC is a mathematical wax seal.
+  </div>
+  <p><b>Why include the timestamp?</b> So an attacker who copies a real message can't "replay" it a week later: the customer rejects messages whose timestamp is too old. <b>Why sign the exact bytes?</b> If FairHook re-formatted the JSON (e.g., changed spacing), the customer's calculation would no longer match.</p>
+  <div class="box code-note"><b class="t">Where in the code</b> <code>delivery/WebhookSigner.java</code> (signs <code>id + "." + timestamp + "." + payload</code>). Tested in <code>WebhookSignerTest.java</code>.</div>
+</section>
+
+<!-- ======================= PART 10 ======================= -->
+<section class="chapter">
+  <h2>15. Part 10: SSRF protection</h2>
+  <p><b>SSRF</b> = Server-Side Request Forgery. Customers tell FairHook which URL to send to. A malicious "customer" could register an address that points <i>inside your own company network</i>, for example:</p>
+  <ul>
+    <li><code>http://localhost:5432</code>: your own database</li>
+    <li><code>http://192.168.1.10/admin</code>: an internal admin panel</li>
+    <li><code>http://169.254.169.254/</code>: the cloud "metadata" address, which on AWS/GCP can hand out <b>secret cloud credentials</b> (this exact trick caused the 2019 Capital One breach)</li>
+  </ul>
+  <p>FairHook would then dutifully send requests to those places, from <i>inside</i> your network, which the outside attacker could never reach directly.</p>
+  <div class="box analogy"><b class="t">Analogy: the trusted courier</b>
+    You hire a courier who has keys to your office building. A stranger asks the courier to "deliver a package to Room 101", which happens to be your safe. The courier must check every address and refuse ones inside your own building.
+  </div>
+  <h3>The sneaky version: DNS rebinding</h3>
+  <p>Websites are reached by name (<code>evil.com</code>), which DNS turns into a number (IP address). An attacker can make <code>evil.com</code> answer "1.2.3.4" (safe) the first time you check it, and "127.0.0.1" (your own machine) a millisecond later when you actually connect. Checking and then connecting separately is not enough.</p>
+  <figure>
+    <svg width="660" height="170" viewBox="0 0 660 170" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="12">
+      <defs><marker id="p" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2430"/></marker></defs>
+      <rect x="10" y="55" width="120" height="50" rx="10" fill="#f5f7fb" stroke="#1f2430"/><text x="70" y="85" text-anchor="middle">customer URL</text>
+      <rect x="170" y="55" width="130" height="50" rx="10" fill="#e6efff" stroke="#2f6fde"/><text x="235" y="78" text-anchor="middle" font-weight="700">① Look up IP</text><text x="235" y="95" text-anchor="middle" font-size="11">only once</text>
+      <rect x="340" y="55" width="140" height="50" rx="10" fill="#fff4dc" stroke="#c98a12"/><text x="410" y="78" text-anchor="middle" font-weight="700">② Check IP</text><text x="410" y="95" text-anchor="middle" font-size="11">private? → BLOCK</text>
+      <rect x="520" y="55" width="130" height="50" rx="10" fill="#e3f6ee" stroke="#1f9d6a"/><text x="585" y="78" text-anchor="middle" font-weight="700">③ Connect to</text><text x="585" y="95" text-anchor="middle" font-size="11">that exact IP</text>
+      <line x1="130" y1="80" x2="168" y2="80" stroke="#1f2430" stroke-width="2" marker-end="url(#p)"/>
+      <line x1="300" y1="80" x2="338" y2="80" stroke="#1f2430" stroke-width="2" marker-end="url(#p)"/>
+      <line x1="480" y1="80" x2="518" y2="80" stroke="#1f2430" stroke-width="2" marker-end="url(#p)"/>
+      <text x="330" y="140" text-anchor="middle" fill="#5b6372">"IP pinning": the address that was checked is the address that is used. No second lookup, no redirects.</text>
+    </svg>
+    <figcaption>Check once, use the checked answer.</figcaption>
+  </figure>
+  <p>The blocked list includes: private networks (10.x, 172.16–31.x, 192.168.x), localhost (127.x), cloud metadata (169.254.x), carrier-grade NAT (100.64.x), test ranges, multicast, and the IPv6 versions of all these, including tricks that hide an IPv4 address inside an IPv6 one.</p>
+  <div class="box code-note"><b class="t">Where in the code</b>
+    <code>security/PinningDnsResolver.java</code> (looks up once, checks, returns the exact IPs used to connect), <code>security/IpAddressPolicy.java</code> (the block list). Tested in <code>SsrfDefenseTest.java</code>.
+  </div>
+</section>
+
+<!-- ======================= TABLES ======================= -->
+<section class="chapter">
+  <h2>16. The database tables</h2>
+  <p>Everything FairHook knows lives in three tables (created by <code>V1__init.sql</code>, applied automatically by a tool called <b>Flyway</b> at startup).</p>
+  <h3>endpoints: the customers</h3>
+  <table>
+    <tr><th>Column</th><th>Meaning</th></tr>
+    <tr><td>id, tenant_id, url</td><td>Who the customer is and where to send</td></tr>
+    <tr><td>signing_secret</td><td>Key used for HMAC signatures</td></tr>
+    <tr><td>status</td><td>ACTIVE or DISABLED</td></tr>
+    <tr><td>max_in_flight</td><td>How many of its messages may be delivered at once (default 10)</td></tr>
+    <tr><td>max_attempts</td><td>Tries before DLQ (default 8)</td></tr>
+    <tr><td>circuit_state, consecutive_failures, cooldown_until, half_open_probe_until</td><td>The shared circuit breaker</td></tr>
+  </table>
+  <h3>deliveries: the waiting line ("hot" table, changes often)</h3>
+  <table>
+    <tr><th>Column</th><th>Meaning</th></tr>
+    <tr><td>endpoint_id, idempotency_key</td><td>Unique together → no duplicates</td></tr>
+    <tr><td>payload, content_type, event_type</td><td>The message itself (raw bytes)</td></tr>
+    <tr><td>status</td><td>PENDING / IN_FLIGHT / DELIVERED / FAILED / DLQ</td></tr>
+    <tr><td>attempt_count, next_attempt_at</td><td>Retry bookkeeping</td></tr>
+    <tr><td>lease_until, fence_token, claimed_by</td><td>Who owns it right now, until when, and which "version" of ownership</td></tr>
+  </table>
+  <h3>delivery_attempts: the history ("cold" table, only ever appended)</h3>
+  <p>One row per try: attempt number, worker, outcome (DELIVERED, HTTP_ERROR, RATE_LIMITED, TIMEOUT, CONNECTION_ERROR, SSRF_BLOCKED, RESPONSE_TOO_LARGE, STALE_FENCE_REJECTED, LEASE_EXPIRED), HTTP status, duration, error and the first 1 KB of the reply.</p>
+  <div class="box idea"><b class="t">Why split "hot" and "cold"?</b>
+    The <code>deliveries</code> row is updated constantly. Keeping it small and putting the growing history elsewhere keeps the busy table fast. Postgres keeps old versions of updated rows until "vacuum" cleans them up; the table is tuned (<code>fillfactor = 80</code>, aggressive autovacuum) so this cleanup keeps up.
+  </div>
+</section>
+
+<!-- ======================= CODE MAP ======================= -->
+<section class="chapter">
+  <h2>17. How the code folders map to the ideas</h2>
+  <p>All Java code is under <code>src/main/java/io/fairhook/</code>. About 4,400 lines.</p>
+  <table>
+    <tr><th>Folder</th><th>What lives there</th><th>Chapter</th></tr>
+    <tr><td><code>api/</code></td><td>The web endpoints: <code>POST /endpoints</code>, <code>PATCH /endpoints/{id}</code>, <code>POST /events</code>, <code>GET /deliveries</code>. Error handling.</td><td>Part 1</td></tr>
+    <tr><td><code>service/</code></td><td>Business logic between the API and the database</td><td>Part 1</td></tr>
+    <tr><td><code>repository/</code></td><td>All SQL. <code>DeliveryRepository</code> is the heart: claim, fenced commits, reaper.</td><td>Parts 2–4</td></tr>
+    <tr><td><code>delivery/</code></td><td>The engine: <code>FairClaimer</code>, <code>WebhookDispatcher</code>, <code>PerEndpointBulkhead</code>, <code>ApacheWebhookHttpClient</code>, <code>DeliveryOutcomeRecorder</code>, <code>BackoffCalculator</code>, <code>LeaseReaper</code>, <code>PostgresCircuitBreakerService</code>, <code>WebhookSigner</code></td><td>Parts 3–9</td></tr>
+    <tr><td><code>security/</code></td><td>SSRF defence</td><td>Part 10</td></tr>
+    <tr><td><code>domain/</code></td><td>Simple data types and the status/state lists</td><td>all</td></tr>
+    <tr><td><code>config/</code></td><td><code>FairhookProperties</code>: reads the settings from <code>application.yml</code></td><td>all</td></tr>
+    <tr><td><code>metrics/</code></td><td>Counters and timers exposed at <code>/actuator/prometheus</code> (e.g. how many deliveries, how many stale commits rejected)</td><td>-</td></tr>
+    <tr><td><code>mock/</code></td><td><code>MockWebhookServer</code>: a fake customer server with modes ok / slow / tarpit / 500 / 429 for testing</td><td>Benchmarks</td></tr>
+  </table>
+  <h3>The tests (<code>src/test/java/io/fairhook/</code>)</h3>
+  <p>The tests start a <b>real PostgreSQL</b> inside the test run using "Zonky embedded-postgres", so no Docker or installation is needed. On 1 Dec 2026 all 29 regular tests passed (the 3 benchmark tests are run separately with <code>scripts\run-benchmarks.ps1</code>).</p>
+  <table>
+    <tr><th>Test</th><th>What it proves</th></tr>
+    <tr><td>EndpointAndIngestionIT</td><td>Registering customers and submitting events, duplicates ignored</td></tr>
+    <tr><td>FairClaimAndDispatchIT</td><td>Fair batches, per-customer caps, retries, DLQ</td></tr>
+    <tr><td>CircuitBreakerAndSsrfIT</td><td>Breaker opens / probes / closes; internal addresses are blocked</td></tr>
+    <tr><td>MultiWorkerChaosIT</td><td>Two workers; one stalls past its lease → no lost messages, stale write rejected</td></tr>
+    <tr><td>VirtualThreadPinningIT</td><td>Zero virtual-thread pinning under load</td></tr>
+    <tr><td>BulkheadRequeueIT</td><td>A full per-customer bulkhead hands the message back instead of blocking (Chapter 19)</td></tr>
+    <tr><td>ClaimConcurrencyIT</td><td>8 racing workers never push a customer over <code>max_in_flight</code> (Chapter 19)</td></tr>
+    <tr><td>BackoffCalculatorTest, WebhookSignerTest, SsrfDefenseTest, RawEventRequestParserTest</td><td>The small building blocks</td></tr>
+  </table>
+</section>
+
+<!-- ======================= BENCHMARKS ======================= -->
+<section class="chapter">
+  <h2>18. The benchmarks: what was measured</h2>
+  <p>These numbers come from <code>FairhookBenchmarkTest</code>, run once on the laptop (30 Nov 2026, 15:22), with the mock customer server on the same machine.</p>
+  <table>
+    <tr><th>Experiment</th><th>Simple old way</th><th>FairHook</th></tr>
+    <tr><td><b>1. Noisy neighbour</b><br>320 messages, 10 customers: 40 to a server that hangs 3 s, 40 to a server returning 500, 240 to healthy servers</td><td>16-thread FIFO pool: healthy customers' p99 = <b>6,817 ms</b></td><td>Healthy customers' p99 = <b>96 ms</b> (≈71× better). The failing customer's breaker opened.</td></tr>
+    <tr><td><b>2. Virtual threads vs fixed pool</b><br>300 deliveries to servers that take 350 ms</td><td>20 normal threads: 5.4 s total, 55 msg/s</td><td>Virtual threads (200 limit): 1.0 s total, 293 msg/s (≈5.3×)</td></tr>
+    <tr><td><b>3. Pause &amp; crash</b><br>100 messages, 2 workers, one stalls then stops</td><td>-</td><td>100/100 delivered, 0 lost, 1 lease rescued, 1 stale write rejected</td></tr>
+  </table>
+  <p><b>Re-run after the bulkhead fix (1 Dec 2026):</b> very similar. Noisy neighbour p99 6,776 ms → 84 ms; virtual threads 291.8 vs 56.6 msg/s (5.16×); pause &amp; crash 100/100 delivered, 0 lost. Two runs agreeing is a little more convincing than one.</p>
+  <p><b>"p99"</b> means "99% of messages were faster than this". It measures the unlucky customers, not the average, which is what matters for fairness.</p>
+  <div class="box warn"><b class="t">Say this honestly in interviews</b>
+    <ul>
+      <li>One run on one laptop, against a local fake server. Real internet numbers would differ.</li>
+      <li>In experiment 3 the "two workers" are two Spring apps inside <b>one</b> Java process, and the freeze is simulated. A stronger test, with separate processes frozen with <code>pssuspend</code> and killed with <code>taskkill</code>, is on the roadmap. Until then, describe it as an in-process simulation.</li>
+      <li>Experiment 2's speedup mostly reflects "200 slots vs 20 slots". Saying "virtual threads let us afford 200 cheap slots" is the honest framing.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================= WEAK SPOTS ======================= -->
+<section class="chapter">
+  <h2>19. Known weak spots (be honest about these)</h2>
+  <p>From the code review on 30 Nov 2026 and the fixes on 1 Dec 2026. Knowing your own system's weaknesses, and how you checked them, impresses interviewers more than pretending it's perfect.</p>
+  <h3>1. FIXED: the per-customer bulkhead used to wait instead of skipping</h3>
+  <p><b>The bug:</b> after a message was claimed, the dispatcher <i>waited</i> for a per-customer slot (<code>PerEndpointBulkhead.acquire()</code>). While waiting, the message's lease kept running out <i>and</i> it held one of the worker's 200 global slots.</p>
+  <p><b>When it happened:</b> rarely. The database already limits each customer's in-flight count, so the local slots are normally free. They fill up when a lease expires while the <i>old</i> HTTP call is still running on this worker (worker paused, or lease shorter than the HTTP deadline). The reaper hands the message out again, and the new copy lands on a full bulkhead.</p>
+  <p><b>The fix:</b> <code>tryAcquire()</code> never waits. If no slot is free, the dispatcher immediately hands the message back to PENDING (<code>DeliveryRepository.releaseClaim()</code>, fenced like every other write, with no attempt counted and a 250 ms delay) and frees the global slot. A new metric, <code>fairhook.dispatcher.bulkhead.requeued</code>, counts how often this happens.</p>
+  <p><b>The proof:</b> <code>BulkheadRequeueIT</code> recreates the exact situation. With the old waiting code it fails (the message stays stuck IN_FLIGHT); with the fix it passes.</p>
+  <h3>2. CHECKED, NOT A BUG: can two workers push a customer over <code>max_in_flight</code>?</h3>
+  <p>The review first suspected that two workers claiming at the same instant could both read a stale "in flight" count and overshoot the limit. A stress test (<code>ClaimConcurrencyIT</code>: 8 workers hammering one customer with a limit of 4, about 2,900 claims in 4 seconds) never saw more than 4.</p>
+  <p><b>Why it's safe:</b> every worker always picks that customer's <i>oldest</i> waiting messages first. A worker with a stale count therefore picks the same messages a rival just took; those rows are locked or no longer PENDING, so <code>SKIP LOCKED</code> plus Postgres re-checking <code>status = 'PENDING'</code> make it skip them. It can only take as many extra rows as its own count allowed. That's a great interview story: "I suspected a race, wrote a stress test, and proved why the design is safe."</p>
+  <h3>3. Chaos test is in-process (see Chapter 18)</h3>
+  <h3>4. Every failure writes to the customer's <code>endpoints</code> row</h3>
+  <p>For a very busy failing customer, many workers update the same row. That's fine at this scale, but at huge scale it becomes a "hot row". Good to mention as a scaling limit.</p>
+</section>
+
+<!-- ======================= RUN ======================= -->
+<section class="chapter">
+  <h2>20. How to run it on your laptop</h2>
+  <p>No Docker needed. Commands are for PowerShell, from the <code>Desktop\fairhook</code> folder.</p>
+  <h3>Run the tests (easiest, no database install needed)</h3>
+<pre>$env:JAVA_HOME = "C:\path\to\jdk-21"
+.\mvnw.cmd verify</pre>
+  <p>Maven downloads everything, starts an embedded Postgres, and runs all tests. (If the build fails at the "repackage" step, a FairHook worker is still running and locking the <code>.jar</code>. Stop it first.)</p>
+  <h3>Run it for real</h3>
+  <ol>
+    <li>Install PostgreSQL once: <code>scripts\setup-postgres.ps1</code> (or install PostgreSQL 16/17 with the Windows installer and create a <code>fairhook</code> database and user).</li>
+    <li>Start the fake customer server: <code>scripts\run-mock-server.ps1</code></li>
+    <li>Start one or two workers on different ports: <code>scripts\run-worker.ps1</code></li>
+    <li>Register a customer, then send events:</li>
+  </ol>
+<pre>curl -X POST http://localhost:8080/endpoints -H "Content-Type: application/json" ^
+  -d "{\"tenantId\":\"shop-a\",\"url\":\"https://example.com/hook\",\"maxInFlight\":10}"
+
+curl -X POST http://localhost:8080/events -H "Content-Type: application/json" ^
+  -d "{\"endpointId\":\"&lt;id from above&gt;\",\"idempotencyKey\":\"order-123-paid\",\"eventType\":\"payment.paid\",\"payload\":{\"order\":123}}"
+
+curl http://localhost:8080/deliveries          (see statuses)
+curl http://localhost:8080/actuator/prometheus  (see metrics)</pre>
+  <p class="small">Exact JSON field names: check <code>EndpointController.java</code> and <code>RawEventRequestParser.java</code>. Note: SSRF protection blocks <code>localhost</code> targets by design. To test against the local mock server, start the worker with <code>scripts\run-worker.ps1 -BlockPrivateNetworks $false</code> (local testing only).</p>
+  <h3>Run the benchmarks</h3>
+<pre>scripts\run-benchmarks.ps1      → results in target\benchmark-results.txt</pre>
+</section>
+
+<!-- ======================= INTERVIEW ======================= -->
+<section class="chapter">
+  <h2>21. Interview questions and simple answers</h2>
+  <div class="qa"><div class="q">Q: Explain your project in 30 seconds.</div>
+  <p>"It's a webhook delivery engine like the ones Stripe or Razorpay run. Customers' servers are often slow or broken, and in a naive system one bad customer blocks everyone. FairHook uses Postgres as a fair queue, with SKIP LOCKED and per-customer caps, plus virtual threads, bulkheads and a shared circuit breaker, so one bad customer can't hurt the others. Leases and fencing tokens mean no message is lost or corrupted if a worker crashes or freezes."</p></div>
+  <div class="qa"><div class="q">Q: Why fencing tokens if SKIP LOCKED already prevents double claims?</div>
+  <p>SKIP LOCKED only works while the claiming transaction is open, just for a moment. The delivery itself happens later, outside any lock. A worker that freezes past its lease can wake up and write an old result over a newer one. The token makes that late write match 0 rows.</p></div>
+  <div class="qa"><div class="q">Q: Why not Kafka + Redis?</div>
+  <p>Fewer moving parts. And with Postgres, saving the business data and queueing the webhook can happen in one transaction, so there's no "saved the order but lost the event" bug. SKIP LOCKED handles thousands of jobs per second, which is plenty for most companies.</p></div>
+  <div class="qa"><div class="q">Q: Virtual threads are cheap, so why limit them with a semaphore?</div>
+  <p>Threads are cheap; network connections, sockets, memory for responses and customers' servers are not. Unlimited concurrency would flood customers and exhaust connections.</p></div>
+  <div class="qa"><div class="q">Q: How do you stop the queue table getting slow over time?</div>
+  <p>Partial indexes that only include PENDING/IN_FLIGHT rows, a small "hot" table with history moved to an append-only table, and tuned autovacuum. Later: archive or partition old delivered rows.</p></div>
+  <div class="qa"><div class="q">Q: The customer processed the webhook but the connection dropped before they replied 200. What happens?</div>
+  <p>We retry, so they get it twice. Delivery is at-least-once. They de-duplicate using the stable <code>X-Webhook-Id</code> header.</p></div>
+  <div class="qa"><div class="q">Q: How does your SSRF defence beat DNS rebinding?</div>
+  <p>We resolve the hostname once, check every IP against a block list, and connect to exactly that checked IP. No second lookup, no redirects.</p></div>
+  <div class="qa"><div class="q">Q: What would you improve?</div>
+A real multi-process chaos test (separate JVMs, <code>pssuspend</code>/<code>taskkill</code>), LISTEN/NOTIFY instead of polling every 50 ms, and partitioning the deliveries table by date. (And mention the bulkhead bug you found and fixed, and the race you proved safe, from Chapter 19.)</p></div>
+</section>
+
+<!-- ======================= GLOSSARY ======================= -->
+<section class="chapter">
+  <h2>22. Glossary</h2>
+  <table>
+    <tr><th style="width:28%">Term</th><th>Plain meaning</th></tr>
+    <tr><td>Webhook</td><td>Automatic HTTP message sent to another company's server when something happens</td></tr>
+    <tr><td>Endpoint</td><td>The URL on the customer's server that receives webhooks</td></tr>
+    <tr><td>Tenant</td><td>A customer</td></tr>
+    <tr><td>Noisy neighbour</td><td>One customer's problems hurting others who share the system</td></tr>
+    <tr><td>Head-of-line blocking</td><td>Things at the front of a line holding up everything behind them</td></tr>
+    <tr><td>Idempotency key</td><td>Unique name for an event so duplicates can be ignored</td></tr>
+    <tr><td>SKIP LOCKED</td><td>Postgres feature: skip rows someone else is working on instead of waiting</td></tr>
+    <tr><td>Lease</td><td>Time-limited ownership of a job</td></tr>
+    <tr><td>Fencing token</td><td>Counter that increases each time a job changes owner; stale owners are rejected</td></tr>
+    <tr><td>Lease reaper</td><td>Background job that rescues jobs whose lease expired</td></tr>
+    <tr><td>Virtual thread</td><td>Very lightweight Java 21 thread, great for work that mostly waits</td></tr>
+    <tr><td>Pinning</td><td>A virtual thread accidentally holding a real thread while waiting</td></tr>
+    <tr><td>Semaphore</td><td>Counter of permission slips limiting how many things run at once</td></tr>
+    <tr><td>Bulkhead</td><td>Separate capacity compartment per customer so one can't sink the rest</td></tr>
+    <tr><td>Backpressure</td><td>Only taking new work when you have capacity for it</td></tr>
+    <tr><td>Exponential backoff</td><td>Waiting twice as long after each failure</td></tr>
+    <tr><td>Jitter</td><td>Random variation in wait times so retries don't all happen together</td></tr>
+    <tr><td>DLQ (dead-letter queue)</td><td>Pile of messages that failed too many times, kept for humans</td></tr>
+    <tr><td>Circuit breaker</td><td>Automatically stop sending to a failing customer for a while</td></tr>
+    <tr><td>HMAC</td><td>A signature made with a shared secret, proving a message is genuine and unchanged</td></tr>
+    <tr><td>Replay attack</td><td>Re-sending a captured real message later; blocked by timestamps</td></tr>
+    <tr><td>SSRF</td><td>Tricking a server into sending requests into its own private network</td></tr>
+    <tr><td>DNS rebinding</td><td>A name that gives a safe IP when checked and a dangerous one when used</td></tr>
+    <tr><td>At-least-once</td><td>Every message arrives, possibly more than once</td></tr>
+    <tr><td>p99 latency</td><td>99% of requests finish faster than this; measures the worst-off users</td></tr>
+    <tr><td>Partial index</td><td>Database index over only some rows (e.g., only PENDING)</td></tr>
+    <tr><td>Flyway</td><td>Tool that creates and upgrades database tables from SQL files</td></tr>
+    <tr><td>Embedded Postgres</td><td>A real Postgres started automatically inside the tests</td></tr>
+  </table>
+  <p class="small" style="margin-top:20px">Generated 30 Nov 2026 from the FairHook source in <code>Desktop\fairhook</code>.</p>
+</section>
+
+</body>
+</html>
