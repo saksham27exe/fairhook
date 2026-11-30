@@ -407,7 +407,7 @@ Tests start a real PostgreSQL through [Zonky embedded-postgres](https://github.c
 
 ## 10. Testing
 
-31 tests run by default (also on every push via GitHub Actions), plus 3 benchmark tests tagged `benchmark`.
+33 tests run by default (also on every push via GitHub Actions), plus 3 benchmark tests tagged `benchmark`. One of them, the process-freeze test, needs `SIGSTOP` and so runs on Linux/macOS (and in CI) but is skipped on Windows.
 
 | Test | What it proves |
 |---|---|
@@ -421,6 +421,7 @@ Tests start a real PostgreSQL through [Zonky embedded-postgres](https://github.c
 | `CircuitBreakerAndSsrfIT` | Breaker state shared across workers through `OPEN → HALF_OPEN → CLOSED`; cloud-metadata and loopback targets blocked at connect time without retrying or tripping the breaker |
 | `SsrfDefenseTest` | Public addresses allowed; mixed public/private DNS answers fail closed; single pinned lookup |
 | `MultiWorkerChaosIT` | Two worker contexts on one DB: one crashes mid-burst and all leases are recovered with zero loss; a paused worker's stale commit is rejected |
+| `MultiProcessChaosIT` | Real separate worker JVMs. **Kill:** a worker is hard-killed (`kill -9` / `TerminateProcess`) after a request reached the customer; every event is still delivered, the survivor reaps the leases, and the interrupted request is re-sent with the same `X-Webhook-Id` (at-least-once). **Freeze:** a worker is `SIGSTOP`ped with 4 deliveries in flight, the other worker reaps and delivers them, then `SIGCONT`; all 4 late commits are rejected by the fence token and no delivered row is overwritten |
 | `VirtualThreadPinningIT` | Zero JFR `VirtualThreadPinned` events under 160 concurrent deliveries |
 | `BackoffCalculatorTest`, `WebhookSignerTest` | Full-jitter bounds, numeric and HTTP-date `Retry-After` parsing, signature over exact bytes |
 | `MetricsEndpointIT` | Actuator health and Prometheus metrics exposed |
@@ -439,7 +440,7 @@ Measured on a Windows 11 laptop (Java 21.0.2, Spring Boot 4.2.0, embedded Postgr
 **How to read these honestly:**
 - They are single-machine, localhost numbers against a mock; real-network latencies will differ.
 - The throughput gain mostly reflects running 200 concurrent deliveries instead of 20; virtual threads are what make 200 (or 10,000) cheap.
-- The pause and crash test runs two Spring contexts inside **one** JVM with a simulated stall. A separate-process test (`pssuspend` / `taskkill`) is on the roadmap.
+- The crash and pause scenarios run both in-JVM (`MultiWorkerChaosIT`) and with real separate worker processes (`MultiProcessChaosIT`), all on one machine against one local PostgreSQL.
 
 ## 12. Design decisions and trade-offs
 
@@ -453,7 +454,7 @@ Measured on a Windows 11 laptop (Java 21.0.2, Spring Boot 4.2.0, embedded Postgr
 
 ## 13. Known limitations and roadmap
 
-- [ ] Multi-process chaos test: separate JVMs frozen with `pssuspend` and killed with `taskkill`, not just in-JVM contexts.
+- [x] Multi-process chaos test: separate worker JVMs, hard-killed and frozen with `SIGSTOP`/`SIGCONT`.
 - [ ] `LISTEN/NOTIFY` to wake claimers on new events instead of fixed polling.
 - [ ] Time-partition or archive `deliveries` and `delivery_attempts` for long-running deployments.
 - [ ] Manual DLQ replay endpoint.
