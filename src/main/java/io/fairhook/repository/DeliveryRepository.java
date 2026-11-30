@@ -71,8 +71,10 @@ public class DeliveryRepository {
     }
 
     /**
-     * Claims a fair round-robin batch across active, circuit-CLOSED endpoints while respecting each
-     * endpoint's global {@code max_in_flight} concurrency limit and acquiring row leases via
+     * Claims a fair batch across active, circuit-CLOSED endpoints using two-level round-robin:
+     * tenants take turns first, and within a tenant its endpoints take turns. A tenant with ten
+     * endpoints therefore gets the same share of a contended batch as a tenant with one. Each
+     * endpoint's global {@code max_in_flight} limit is respected and row leases are acquired via
      * {@code FOR UPDATE SKIP LOCKED}.
      */
     public List<ClaimedDelivery> claimClosedBatch(
@@ -93,6 +95,7 @@ public class DeliveryRepository {
                 ),
                 eligible_endpoints AS (
                     SELECT e.id,
+                           e.tenant_id,
                            LEAST(:perEndpointCap, GREATEST(0, e.max_in_flight - COALESCE(ei.inflight_count, 0))) AS endpoint_quota
                     FROM endpoints e
                     LEFT JOIN endpoint_inflight ei ON ei.endpoint_id = e.id
@@ -103,6 +106,7 @@ public class DeliveryRepository {
                 per_endpoint_candidates AS (
                     SELECT d.id,
                            d.endpoint_id,
+                           ee.tenant_id,
                            d.next_attempt_at,
                            ROW_NUMBER() OVER (
                                PARTITION BY d.endpoint_id
@@ -119,10 +123,21 @@ public class DeliveryRepository {
                         LIMIT ee.endpoint_quota
                     ) d
                 ),
-                selected AS (
-                    SELECT id
+                per_tenant_candidates AS (
+                    -- Round-robin over the tenant's endpoints: every endpoint's 1st row, then every 2nd...
+                    SELECT id,
+                           next_attempt_at,
+                           ROW_NUMBER() OVER (
+                               PARTITION BY tenant_id
+                               ORDER BY rn ASC, next_attempt_at ASC, endpoint_id ASC
+                           ) AS tenant_rn
                     FROM per_endpoint_candidates
-                    ORDER BY rn ASC, next_attempt_at ASC
+                ),
+                selected AS (
+                    -- Round-robin over tenants: every tenant's 1st row before any tenant's 2nd.
+                    SELECT id
+                    FROM per_tenant_candidates
+                    ORDER BY tenant_rn ASC, next_attempt_at ASC
                     LIMIT :batchSize
                 ),
                 locked AS (

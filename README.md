@@ -1,5 +1,7 @@
 # FairHook
 
+[![CI](https://github.com/saksham27exe/fairhook/actions/workflows/ci.yml/badge.svg)](https://github.com/saksham27exe/fairhook/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 > A multi-tenant **webhook delivery engine** in Java 21 + Spring Boot + PostgreSQL that keeps one slow, failing or malicious customer endpoint from starving everyone else, with **no message broker and no Docker**.
 
 FairHook accepts events from your application and delivers them as signed HTTP `POST` requests to your customers' servers. It uses PostgreSQL itself as the work queue: fair round-robin claiming with `FOR UPDATE SKIP LOCKED`, leases with **fencing tokens** for crash safety, **virtual threads** with semaphore **bulkheads**, a **circuit breaker shared through the database**, retries with jittered exponential backoff, a dead-letter queue, HMAC-SHA256 signatures and DNS-rebinding-proof **SSRF** defence.
@@ -47,7 +49,7 @@ FairHook addresses each of these explicitly.
 
 - **Idempotent ingestion:** `POST /events` with an idempotency key; duplicates are absorbed by a unique constraint (`ON CONFLICT DO NOTHING`), and the producer gets `202 Accepted` immediately.
 - **Postgres as the queue:** no Kafka, RabbitMQ or Redis. Partial indexes keep the active part of the queue small and fast.
-- **Fair claiming:** each poll takes at most `per-endpoint-cap` deliveries per endpoint, ordered round-robin (`ROW_NUMBER() OVER (PARTITION BY endpoint_id)`), respects each endpoint's `max_in_flight`, and locks rows with `FOR UPDATE SKIP LOCKED` so concurrent workers never collide.
+- **Fair claiming:** each poll takes at most `per-endpoint-cap` deliveries per endpoint and orders them with two-level round-robin, **tenants first, then each tenant's endpoints**, so registering more endpoints doesn't buy a tenant a bigger share. It respects each endpoint's `max_in_flight`, and locks rows with `FOR UPDATE SKIP LOCKED` so concurrent workers never collide.
 - **Leases and fencing tokens:** every claim gets a time-limited lease and a fresh `fence_token`; all writes are compare-and-set on that token, so a late "zombie" worker can never overwrite newer state. A reaper rescues expired leases.
 - **Virtual threads with bulkheads:** one virtual thread per delivery, bounded by a worker-wide semaphore (backpressure) and a non-blocking per-endpoint semaphore.
 - **Hardened HTTP client:** 2 s connect timeout, 5 s hard wall-clock deadline, 64 KB response cap, redirects disabled, no automatic retries.
@@ -122,7 +124,7 @@ If nothing is returned, the existing row is looked up and returned with `"dedupl
 2. Runs `DeliveryRepository.claimClosedBatch()`:
    - eligible endpoints = `ACTIVE`, circuit `CLOSED`, current `IN_FLIGHT` count `< max_in_flight`;
    - per endpoint, a `CROSS JOIN LATERAL` scans at most `min(per-endpoint-cap, max_in_flight - inflight)` due `PENDING` rows (oldest first, served by a partial index);
-   - `ROW_NUMBER() OVER (PARTITION BY endpoint_id)` ranks them, and the batch is ordered by rank, so everyone's 1st delivery comes before anyone's 2nd (**round-robin**);
+   - two-level **round-robin**: `ROW_NUMBER() OVER (PARTITION BY endpoint_id)` ranks rows within each endpoint, then `ROW_NUMBER() OVER (PARTITION BY tenant_id ORDER BY that rank)` interleaves a tenant's endpoints, and the batch is ordered by the tenant rank. Every tenant's 1st delivery comes before any tenant's 2nd, so a tenant with 10 endpoints gets the same share of a busy batch as a tenant with 1;
    - the chosen rows are locked with `FOR UPDATE OF d SKIP LOCKED`, re-checked for `status = 'PENDING'`, and flipped to `IN_FLIGHT` with `lease_until = now() + lease` and `fence_token = fence_token + 1`.
 3. Claims up to 10 half-open circuit probes with any leftover permits (see 4.7), returns unused permits, and hands each claimed delivery to the dispatcher.
 
@@ -405,7 +407,7 @@ Tests start a real PostgreSQL through [Zonky embedded-postgres](https://github.c
 
 ## 10. Testing
 
-29 tests run by default, plus 3 benchmark tests tagged `benchmark`.
+31 tests run by default (also on every push via GitHub Actions), plus 3 benchmark tests tagged `benchmark`.
 
 | Test | What it proves |
 |---|---|
@@ -414,6 +416,7 @@ Tests start a real PostgreSQL through [Zonky embedded-postgres](https://github.c
 | `RawEventRequestParserTest` | Exact-byte payload extraction regardless of field order; size limit; malformed input |
 | `FairClaimAndDispatchIT` | HMAC over exact bytes; a slow endpoint doesn't starve a healthy one and `max_in_flight` is respected; slow-loris deadline and response cap (→ DLQ); lease reaper + fenced commit rejection |
 | `ClaimConcurrencyIT` | 8 racing claimers never push an endpoint over `max_in_flight` |
+| `TenantFairClaimIT` | a tenant with 10 endpoints gets the same share of a contended batch as a tenant with 1; a lone tenant still fills the batch |
 | `BulkheadRequeueIT` | A full endpoint bulkhead hands the delivery back immediately instead of blocking (fails on the old blocking implementation) |
 | `CircuitBreakerAndSsrfIT` | Breaker state shared across workers through `OPEN → HALF_OPEN → CLOSED`; cloud-metadata and loopback targets blocked at connect time without retrying or tripping the breaker |
 | `SsrfDefenseTest` | Public addresses allowed; mixed public/private DNS answers fail closed; single pinned lookup |
@@ -483,3 +486,7 @@ docs/guide/                  FairHook-Explained.pdf: illustrated beginner's guid
 ```
 
 **Stack:** Java 21 · Spring Boot 4.2 (Web MVC, JDBC, Actuator, Validation) · PostgreSQL 14+ · Flyway · Apache HttpClient 5 · Micrometer/Prometheus · JUnit 5, AssertJ, Awaitility · Zonky embedded-postgres.
+
+## License
+
+[MIT](LICENSE)
