@@ -10,6 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -32,6 +33,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Stress test for the per-endpoint {@code max_in_flight} limit: many claimers race against the same
  * endpoint while other "workers" complete deliveries, and a sampler watches the IN_FLIGHT count.
  */
+@DirtiesContext // stop this context\'s background claimer/reaper before the next test class
 @SpringBootTest(properties = {
         "fairhook.claimer.enabled=false",
         "fairhook.reaper.enabled=false",

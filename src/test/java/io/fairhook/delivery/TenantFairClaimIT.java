@@ -10,6 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -27,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Fairness is per tenant, not per endpoint: a tenant that registers many endpoints must not get a
  * bigger share of a contended claim batch than a tenant with a single endpoint.
  */
+@DirtiesContext // stop this context\'s background claimer/reaper before the next test class
 @SpringBootTest(properties = {
         "fairhook.claimer.enabled=false",
         "fairhook.reaper.enabled=false"
